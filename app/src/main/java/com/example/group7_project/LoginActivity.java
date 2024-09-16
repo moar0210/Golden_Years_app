@@ -28,13 +28,16 @@ public class LoginActivity extends AppCompatActivity {
     TextView textView;
     Button buttonLogin;
     FirebaseAuth mAuth;
+    FirebaseUser currentUser;
 
     @Override
     public void onStart() {
         super.onStart();
-        FirebaseUser currentUser = mAuth.getCurrentUser();
+        currentUser = mAuth.getCurrentUser();
         if(currentUser != null){
             Intent intent = new Intent(getApplicationContext(), MainActivity.class);
+            startActivity(intent);
+            finish();
         }
     }
 

@@ -46,7 +46,7 @@
         android:layout_height="wrap_content" />
 
     <com.google.android.material.textfield.TextInputEditText
-        android:id="@+id/contact_number"
+        android:id="@+id/phone_num"
         android:hint="@string/phone_number"
         android:padding="8dp"
         android:layout_margin="8dp"
@@ -54,7 +54,7 @@
         android:layout_height="wrap_content" />
 
     <com.google.android.material.textfield.TextInputEditText
-        android:id="@+id/dob"
+        android:id="@+id/birth_date"
         android:hint="@string/birthdate"
         android:padding="8dp"
         android:layout_margin="8dp"
@@ -74,6 +74,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
         <RadioGroup
+            android:id="@+id/radio_roup_gender"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">

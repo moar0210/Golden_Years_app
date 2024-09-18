@@ -1,7 +1,7 @@
 package com.example.group7_project;
 
 public class User {
-    public String firstName;
+    public String name;
     public String email;
     public String password;
     public String phoneNum;
@@ -12,8 +12,8 @@ public class User {
     // (Required)
     public User() {}
 
-    public User(String firstName, String email, String password, String phoneNum, String birthDate, String gender, String country) {
-        this.firstName = firstName;
+    public User(String name, String email, String password, String phoneNum, String birthDate, String gender, String country) {
+        this.name = name;
         this.email = email;
         this.password = password;
         this.phoneNum = phoneNum;

@@ -19,9 +19,11 @@ import android.widget.Toast;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.firebase.Firebase;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.FirebaseDatabase;
 
 public class SignupActivity extends AppCompatActivity {
 
@@ -30,11 +32,13 @@ public class SignupActivity extends AppCompatActivity {
     Button buttonSignup;
     FirebaseAuth mAuth;
     FirebaseUser currentUser;
+    FirebaseDatabase database;
 
     @Override
     public void onStart() {
         super.onStart();
         currentUser = mAuth.getCurrentUser();
+        database = FirebaseDatabase.getInstance();
         if(currentUser != null){
             Intent intent = new Intent(getApplicationContext(), MainActivity.class);
             startActivity(intent);

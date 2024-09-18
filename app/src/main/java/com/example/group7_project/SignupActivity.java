@@ -56,6 +56,7 @@ public class SignupActivity extends AppCompatActivity {
         editTextEmail = findViewById(R.id.email);
         editTextPassword = findViewById(R.id.password);
         buttonSignup = findViewById(R.id.button_signup);
+
         mAuth = FirebaseAuth.getInstance();
         textView = findViewById(R.id.loginNow);
         textView.setOnClickListener(new View.OnClickListener() {
@@ -75,7 +76,8 @@ public class SignupActivity extends AppCompatActivity {
                 password = String.valueOf(editTextPassword.getText());
 
                 if(TextUtils.isEmpty(email) || TextUtils.isEmpty(password)){
-                    Toast.makeText(SignupActivity.this, "Please fill in all fields", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(SignupActivity.this, "Please fill in all fields",
+                            Toast.LENGTH_SHORT).show();
                     return;
                 }
 
@@ -91,10 +93,12 @@ public class SignupActivity extends AppCompatActivity {
                     @Override
                     public void onComplete(@NonNull Task<AuthResult> task) {
                         if (task.isSuccessful()) {
-                            Toast.makeText(SignupActivity.this, "User created.", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(SignupActivity.this, "User created.",
+                                    Toast.LENGTH_SHORT).show();
 
                         } else {
-                            Toast.makeText(SignupActivity.this, "Authentication failed.", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(SignupActivity.this, "Authentication failed.",
+                                    Toast.LENGTH_SHORT).show();
                         }
                     }
                 });

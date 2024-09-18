@@ -22,7 +22,7 @@
         android:layout_height="wrap_content" />
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/email"
-            android:hint="@string/email"
+            android:hint="Email"
             android:padding="16dp"
             android:layout_margin="16dp"
             android:layout_width="match_parent"
@@ -32,7 +32,7 @@
         android:layout_height="wrap_content" />
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/password"
-            android:hint="@string/password"
+            android:hint="Password"
             android:padding="16dp"
             android:layout_margin="16dp"
             android:layout_width="match_parent"

@@ -1,7 +1,16 @@
 <resources>
     <string name="app_name">Group7_project</string>
     <string name="login">Login</string>
-    <string name="email">email</string>
-    <string name="password">password</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
     <string name="sign_up">Sign up</string>
+    <string name="firstname">Firstname</string>
+    <string name="phone_number">Phone number</string>
+    <string name="birthdate">Date of Birth (YYYYMMDD)</string>
+    <string name="gender">Gender</string>
+    <string name="country">Country</string>
+    <string name="male">Male</string>
+    <string name="female">Female</string>
+    <string name="signup_button">Sign up</string>
+    <string name="click_here_to_login_now">Click here to LOGIN now</string>
 </resources>

@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {
     Text(
-        text = "Hello ,git add app/src/main/java/com/example/group7_project/MainActivity.kt$name!",
+        text = "Hello azims $name!",
         modifier = modifier
     )
 }

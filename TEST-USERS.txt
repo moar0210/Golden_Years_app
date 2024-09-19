@@ -1,0 +1,7 @@
+Document for keeping track of test users we create
+Please add the information of all users you create in this document
+
+Email                       Password
+===================================================================
+
+test@persson.com            password123

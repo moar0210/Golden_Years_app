@@ -27,7 +27,6 @@ import android.widget.Toast;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.textfield.TextInputEditText;
-import com.google.firebase.Firebase;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
@@ -97,7 +96,6 @@ public class SignupActivity extends AppCompatActivity {
         radioGroupGender.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(RadioGroup group, int checkedId) {
-                // Check which radio button was selected
                 if (checkedId == R.id.radio_male) {
                     gender = "Male";
                 } else if (checkedId == R.id.radio_female) {
@@ -121,44 +119,23 @@ public class SignupActivity extends AppCompatActivity {
         buttonSignup.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                
                 String email, password, name, phoneNum, birthDate, country;
-                email = String.valueOf(editTextEmail.getText()).trim();
-                password = String.valueOf(editTextPassword.getText());
-                name = String.valueOf(editTextName.getText());
-                name = name.substring(0,1).toUpperCase() + name.substring(1);
-                if (name.isEmpty()){
-                    Toast.makeText(SignupActivity.this, "Please enter a name", Toast.LENGTH_SHORT).show();
-                    return;
-                } else if(name.matches(".*\\d.*")){
-                    Toast.makeText(SignupActivity.this, "Numbers in 'Name' are not allowed ", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                phoneNum = String.valueOf(editTextPhoneNum.getText());
-                if (phoneNum.isEmpty()) {
-                    Toast.makeText(SignupActivity.this, "Please enter a phone number", Toast.LENGTH_SHORT).show();
-                    return;
-                } else if (phoneNum.length() <= 9) {
-                    Toast.makeText(SignupActivity.this, "Phone number is too short", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                birthDate = String.valueOf(editTextBirthDate.getText());
-                if (birthDate.isEmpty()){
-                    Toast.makeText(SignupActivity.this, "Please enter a Birth Date", Toast.LENGTH_SHORT).show();
-                    return;
-                }
+                email       = String.valueOf(editTextEmail.getText()).trim();
+                password    = String.valueOf(editTextPassword.getText());
+                name        = String.valueOf(editTextName.getText());
+                name        = name.substring(0,1).toUpperCase() + name.substring(1);
+                phoneNum    = String.valueOf(editTextPhoneNum.getText());
+                birthDate   = String.valueOf(editTextBirthDate.getText());
+                country     = String.valueOf(editTextCountry.getText());
+                country     = country.substring(0,1).toUpperCase() + country.substring(1);
 
-                country = String.valueOf(editTextCountry.getText());
-
-                if(TextUtils.isEmpty(email) || !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()){
-                    Toast.makeText(SignupActivity.this, "Please enter a valid email address", Toast.LENGTH_SHORT).show();
-                    return;
+                if(checkValid(name, phoneNum, birthDate, country, email, password)){
+                    createUser(name, email, password, phoneNum, birthDate, gender, country);
+                    Intent intent = new Intent(SignupActivity.this, MainActivity.class);
+                    startActivity(intent);
+                    finish();
                 }
-                if(TextUtils.isEmpty(password)){
-                    Toast.makeText(SignupActivity.this, "Please enter a password", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                createUser(name, email, password, phoneNum, birthDate, gender, country);
             }
         });
     }
@@ -171,19 +148,16 @@ public class SignupActivity extends AppCompatActivity {
                     @Override
                     public void onComplete(@NonNull Task<AuthResult> task) {
                         if (task.isSuccessful()) {
-                            // Successfully created user
                             currentUser = mAuth.getCurrentUser();
                             if (currentUser != null) {
                                 User user = new User(name, email, password, phoneNum, birthDate, gender, country);
                                 writeUserToDatabase(user);
                             }
                         } else {
-                            // Get detailed exception info
                             Exception exception = task.getException();
                             String errorMessage = exception != null ? exception.getMessage() : "Unknown error";
                             Log.e("SignupError", "Failed to create user: " + errorMessage);
 
-                            // Handle common Firebase exceptions
                             if (exception instanceof FirebaseAuthWeakPasswordException) {
                                 Toast.makeText(SignupActivity.this, "Weak password. Minimum 6 characters.", Toast.LENGTH_LONG).show();
                             } else if (exception instanceof FirebaseAuthInvalidCredentialsException) {
@@ -204,12 +178,47 @@ public class SignupActivity extends AppCompatActivity {
                 .addOnCompleteListener(task -> {
                    if (task.isSuccessful()){
                        Log.d("Firebase", "User created and data was saved successfully.");
-                       Intent intent = new Intent(SignupActivity.this, MainActivity.class);
-                       startActivity(intent);
-                       finish();
                    } else {
                        Log.d("Firebase", "Error saving user data.", task.getException());
                    }
                 });
+    }
+
+    private boolean checkValid(String name, String phoneNum, String birthDate, String country, String email, String password) {
+        if (name.isEmpty()){
+            Toast.makeText(SignupActivity.this, "Please enter a name", Toast.LENGTH_SHORT).show();
+            return false;
+        } else if(name.matches(".*\\d.*")){
+            Toast.makeText(SignupActivity.this, "Numbers in 'Name' are not allowed ", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        if (phoneNum.isEmpty()) {
+            Toast.makeText(SignupActivity.this, "Please enter a phone number", Toast.LENGTH_SHORT).show();
+            return false;
+        } else if (phoneNum.length() <= 9) {
+            Toast.makeText(SignupActivity.this, "Phone number is too short", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        if (birthDate.isEmpty()){
+            Toast.makeText(SignupActivity.this, "Please enter a Birth Date", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        if (country.isEmpty()) {
+            Toast.makeText(SignupActivity.this, "Please enter a country", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        if(TextUtils.isEmpty(gender)){
+            Toast.makeText(SignupActivity.this, "Please select a gender", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        if(TextUtils.isEmpty(email) || !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()){
+            Toast.makeText(SignupActivity.this, "Please enter a valid email address", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        if(TextUtils.isEmpty(password)){
+            Toast.makeText(SignupActivity.this, "Please enter a password", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+        return true;
     }
 }

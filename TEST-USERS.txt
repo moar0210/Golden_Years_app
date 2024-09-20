@@ -4,5 +4,4 @@ Please add the information of all users you create in this document
 Email                       Password
 ===================================================================
 
-test@persson.com            password123
 test@example.com            password123

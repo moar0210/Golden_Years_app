@@ -13,4 +13,5 @@
     <string name="female">Female</string>
     <string name="signup_button">Sign up</string>
     <string name="click_here_to_login_now">Click here to LOGIN now</string>
+    <string name="click_here_to_signup_now">Click here to SIGN UP now</string>
 </resources>

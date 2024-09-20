@@ -2,6 +2,12 @@ package com.example.group7_project;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.app.DatePickerDialog;
+import android.widget.DatePicker;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
+
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -40,9 +46,9 @@ public class SignupActivity extends AppCompatActivity {
     Button buttonSignup;
     FirebaseAuth mAuth;
     FirebaseUser currentUser;
-    FirebaseUser databaseUser;
     FirebaseDatabase database;
     DatabaseReference usersRef;
+    Calendar calendar;
 
     @Override
     public void onStart() {
@@ -71,10 +77,22 @@ public class SignupActivity extends AppCompatActivity {
         editTextPassword    = findViewById(R.id.password);
         editTextName        = findViewById(R.id.name);
         editTextPhoneNum    = findViewById(R.id.phone_num);
-        editTextBirthDate   = findViewById(R.id.birth_date);
         editTextCountry     = findViewById(R.id.country);
         buttonSignup        = findViewById(R.id.button_signup);
         radioGroupGender    = findViewById(R.id.radio_roup_gender);
+        editTextBirthDate   = findViewById(R.id.birth_date);
+        calendar            = Calendar.getInstance();
+
+        editTextBirthDate.setOnClickListener(v -> {
+            new DatePickerDialog(
+                    SignupActivity.this,
+                    (view, year, monthOfYear, dayOfMonth) ->
+                            editTextBirthDate.setText(dayOfMonth + "/" + (monthOfYear + 1) + "/" + year),
+                    calendar.get(Calendar.YEAR),
+                    calendar.get(Calendar.MONTH),
+                    calendar.get(Calendar.DAY_OF_MONTH)
+            ).show();
+        });
 
         radioGroupGender.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override
@@ -91,6 +109,7 @@ public class SignupActivity extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         textView = findViewById(R.id.loginNow);
         textView.setOnClickListener(new View.OnClickListener() {
+
             @Override
             public void onClick(View view) {
                 Intent intent = new Intent(getApplicationContext(), LoginActivity.class);
@@ -103,14 +122,32 @@ public class SignupActivity extends AppCompatActivity {
             @Override
             public void onClick(View view) {
                 String email, password, name, phoneNum, birthDate, country;
-                email = String.valueOf(editTextEmail.getText());
-                name = String.valueOf(editTextName.getText());
+                email = String.valueOf(editTextEmail.getText()).trim();
                 password = String.valueOf(editTextPassword.getText());
+                name = String.valueOf(editTextName.getText());
+                name = name.substring(0,1).toUpperCase() + name.substring(1);
+                if (name.isEmpty()){
+                    Toast.makeText(SignupActivity.this, "Please enter a name", Toast.LENGTH_SHORT).show();
+                    return;
+                } else if(name.matches(".*\\d.*")){
+                    Toast.makeText(SignupActivity.this, "Numbers in 'Name' are not allowed ", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 phoneNum = String.valueOf(editTextPhoneNum.getText());
+                if (phoneNum.isEmpty()) {
+                    Toast.makeText(SignupActivity.this, "Please enter a phone number", Toast.LENGTH_SHORT).show();
+                    return;
+                } else if (phoneNum.length() <= 9) {
+                    Toast.makeText(SignupActivity.this, "Phone number is too short", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 birthDate = String.valueOf(editTextBirthDate.getText());
-                country = String.valueOf(editTextCountry.getText());
+                if (birthDate.isEmpty()){
+                    Toast.makeText(SignupActivity.this, "Please enter a Birth Date", Toast.LENGTH_SHORT).show();
+                    return;
+                }
 
-                email = email.trim();
+                country = String.valueOf(editTextCountry.getText());
 
                 if(TextUtils.isEmpty(email) || !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()){
                     Toast.makeText(SignupActivity.this, "Please enter a valid email address", Toast.LENGTH_SHORT).show();
@@ -162,7 +199,6 @@ public class SignupActivity extends AppCompatActivity {
     }
 
     private void writeUserToDatabase(User user){
-        Log.d("Firebase", "Writing user data for: " + currentUser.getUid());
         usersRef = database.getReference("users");
         usersRef.child(currentUser.getUid()).setValue(user)
                 .addOnCompleteListener(task -> {

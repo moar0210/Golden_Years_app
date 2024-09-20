@@ -52,12 +52,15 @@
         android:padding="8dp"
         android:layout_margin="8dp"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:inputType="phone"
+        android:digits="0123456789" />
 
     <com.google.android.material.textfield.TextInputEditText
         android:id="@+id/birth_date"
         android:hint="@string/birthdate"
         android:padding="8dp"
+        android:focusable="false"
         android:layout_margin="8dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
@@ -82,13 +85,13 @@
             <RadioButton android:id="@+id/radio_male"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Male"/>
+                android:text="@string/male"/>
 
             <RadioButton
                 android:id="@+id/radio_female"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Female" />
+                android:text="@string/female" />
         </RadioGroup>
     </LinearLayout>
 

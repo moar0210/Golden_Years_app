@@ -124,11 +124,16 @@ public class SignupActivity extends AppCompatActivity {
                 email       = String.valueOf(editTextEmail.getText()).trim();
                 password    = String.valueOf(editTextPassword.getText());
                 name        = String.valueOf(editTextName.getText());
-                name        = name.substring(0,1).toUpperCase() + name.substring(1);
+                if(!name.isEmpty()){
+                    name        = name.substring(0,1).toUpperCase() + name.substring(1);
+                }
+
                 phoneNum    = String.valueOf(editTextPhoneNum.getText());
                 birthDate   = String.valueOf(editTextBirthDate.getText());
                 country     = String.valueOf(editTextCountry.getText());
-                country     = country.substring(0,1).toUpperCase() + country.substring(1);
+                if (!country.isEmpty()) {
+                    country = country.substring(0, 1).toUpperCase() + country.substring(1);
+                }
 
                 if(checkValid(name, phoneNum, birthDate, country, email, password)){
                     createUser(name, email, password, phoneNum, birthDate, gender, country);

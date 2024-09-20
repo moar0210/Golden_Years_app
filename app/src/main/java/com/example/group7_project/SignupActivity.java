@@ -107,9 +107,14 @@ public class SignupActivity extends AppCompatActivity {
                 birthDate = String.valueOf(editTextBirthDate.getText());
                 country = String.valueOf(editTextCountry.getText());
 
-                if(TextUtils.isEmpty(email) || TextUtils.isEmpty(password)){
-                    Toast.makeText(SignupActivity.this, "Please fill in all fields",
-                            Toast.LENGTH_SHORT).show();
+                email = email.replaceAll("\\s+", "");
+
+                if(TextUtils.isEmpty(email) || !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()){
+                    Toast.makeText(SignupActivity.this, "Please enter a valid email address", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                if(TextUtils.isEmpty(password)){
+                    Toast.makeText(SignupActivity.this, "Please enter a password", Toast.LENGTH_SHORT).show();
                     return;
                 }
 
@@ -120,6 +125,7 @@ public class SignupActivity extends AppCompatActivity {
 
     private void createUser(String name, String email, String password, String phoneNum, String birthDate, String gender, String country){
 
+        Log.d("EmailValidation", "Email to be registered: " + email);
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
                     @Override
@@ -131,7 +137,8 @@ public class SignupActivity extends AppCompatActivity {
                                 writeUserToDatabase(user);
                             }
                         } else {
-                            Toast.makeText(SignupActivity.this, "Failed to create user.", Toast.LENGTH_SHORT).show();
+                            Log.e("SignupError", "Failed to create user: " + task.getException().getMessage());
+                            Toast.makeText(SignupActivity.this, "Failed to create user: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
                         }
                     }
                 });

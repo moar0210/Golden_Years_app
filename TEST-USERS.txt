@@ -5,3 +5,4 @@ Email                       Password
 ===================================================================
 
 test@persson.com            password123
+test@example.com            password123

@@ -24,6 +24,9 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.Firebase;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
@@ -107,7 +110,7 @@ public class SignupActivity extends AppCompatActivity {
                 birthDate = String.valueOf(editTextBirthDate.getText());
                 country = String.valueOf(editTextCountry.getText());
 
-                email = email.replaceAll("\\s+", "");
+                email = email.trim();
 
                 if(TextUtils.isEmpty(email) || !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()){
                     Toast.makeText(SignupActivity.this, "Please enter a valid email address", Toast.LENGTH_SHORT).show();
@@ -118,7 +121,7 @@ public class SignupActivity extends AppCompatActivity {
                     return;
                 }
 
-                createUser(email, password, name, phoneNum, birthDate, gender, country);
+                createUser(name, email, password, phoneNum, birthDate, gender, country);
             }
         });
     }
@@ -131,20 +134,35 @@ public class SignupActivity extends AppCompatActivity {
                     @Override
                     public void onComplete(@NonNull Task<AuthResult> task) {
                         if (task.isSuccessful()) {
+                            // Successfully created user
                             currentUser = mAuth.getCurrentUser();
-                            if (currentUser != null){
+                            if (currentUser != null) {
                                 User user = new User(name, email, password, phoneNum, birthDate, gender, country);
                                 writeUserToDatabase(user);
                             }
                         } else {
-                            Log.e("SignupError", "Failed to create user: " + task.getException().getMessage());
-                            Toast.makeText(SignupActivity.this, "Failed to create user: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                            // Get detailed exception info
+                            Exception exception = task.getException();
+                            String errorMessage = exception != null ? exception.getMessage() : "Unknown error";
+                            Log.e("SignupError", "Failed to create user: " + errorMessage);
+
+                            // Handle common Firebase exceptions
+                            if (exception instanceof FirebaseAuthWeakPasswordException) {
+                                Toast.makeText(SignupActivity.this, "Weak password. Minimum 6 characters.", Toast.LENGTH_LONG).show();
+                            } else if (exception instanceof FirebaseAuthInvalidCredentialsException) {
+                                Toast.makeText(SignupActivity.this, "Invalid email format.", Toast.LENGTH_LONG).show();
+                            } else if (exception instanceof FirebaseAuthUserCollisionException) {
+                                Toast.makeText(SignupActivity.this, "This email is already registered.", Toast.LENGTH_LONG).show();
+                            } else {
+                                Toast.makeText(SignupActivity.this, "Failed to create user: " + errorMessage, Toast.LENGTH_LONG).show();
+                            }
                         }
                     }
                 });
     }
 
     private void writeUserToDatabase(User user){
+        Log.d("Firebase", "Writing user data for: " + currentUser.getUid());
         usersRef = database.getReference("users");
         usersRef.child(currentUser.getUid()).setValue(user)
                 .addOnCompleteListener(task -> {

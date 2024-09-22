@@ -1,18 +1,23 @@
+
 <resources>
-    <string name="app_name">Group7_project</string>
-    <string name="login">Login</string>
-    <string name="email">Email</string>
-    <string name="password">Password</string>
-    <string name="sign_up">Sign up</string>
-    <string name="firstname">Firstname</string>
-    <string name="phone_number">Phone number</string>
-    <string name="birthdate">Date of Birth (YYYYMMDD)</string>
-    <string name="gender">Gender</string>
-    <string name="country">Country</string>
-    <string name="male">Male</string>
-    <string name="female">Female</string>
-    <string name="signup_button">Sign up</string>
-    <string name="click_here_to_login_now">Click here to LOGIN now</string>
-    <string name="click_here_to_signup_now">Click here to SIGN UP now</string>
-    <string name="date_format">%1$d/%2$d/%3$d</string>
+<string name="app_name">Group7_project</string>
+<string name="login">Login</string>
+<string name="email">Email</string>
+<string name="password">Password</string>
+<string name="sign_up">Sign up</string>
+<string name="firstname">Firstname</string>
+<string name="phone_number">Phone number</string>
+<string name="birthdate">Date of Birth (YYYYMMDD)</string>
+<string name="gender">Gender</string>
+<string name="country">Country</string>
+<string name="male">Male</string>
+<string name="female">Female</string>
+<string name="signup_button">Sign up</string>
+<string name="click_here_to_login_now">Click here to LOGIN now</string>
+<string name="click_here_to_signup_now">Do not have an account? Sign up</string>
+<string name="date_format">%1$d/%2$d/%3$d</string>
+    <string name="logoDescription">logon</string>
+    <string name="login_button_description">description for login</string>
+    <string name="forgot_password">Forgot the password?</string>
+
 </resources>

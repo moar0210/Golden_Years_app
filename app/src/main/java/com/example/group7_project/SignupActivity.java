@@ -119,7 +119,7 @@ public class SignupActivity extends AppCompatActivity {
         buttonSignup.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-
+                
                 String email, password, name, phoneNum, birthDate, country;
                 email       = String.valueOf(editTextEmail.getText()).trim();
                 password    = String.valueOf(editTextPassword.getText());
@@ -181,11 +181,11 @@ public class SignupActivity extends AppCompatActivity {
         usersRef = database.getReference("users");
         usersRef.child(currentUser.getUid()).setValue(user)
                 .addOnCompleteListener(task -> {
-                    if (task.isSuccessful()){
-                        Log.d("Firebase", "User created and data was saved successfully.");
-                    } else {
-                        Log.d("Firebase", "Error saving user data.", task.getException());
-                    }
+                   if (task.isSuccessful()){
+                       Log.d("Firebase", "User created and data was saved successfully.");
+                   } else {
+                       Log.d("Firebase", "Error saving user data.", task.getException());
+                   }
                 });
     }
 

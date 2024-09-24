@@ -7,11 +7,69 @@
     android:gravity="center"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:padding="16dp"
     android:background="@android:color/white"
     tools:context=".ForgotPass">
 
 
+    <ImageView
+        android:id="@+id/logoIcon"
+        android:layout_width="380dp"
+        android:layout_height="380dp"
+        android:src="@drawable/logon"
+        android:layout_gravity="center"
+        android:contentDescription="@string/logoDescription"
+        android:layout_marginBottom="16dp" />
 
+
+    <TextView
+        android:id="@+id/enterEmailTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Enter your email"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="@android:color/black"
+        android:layout_marginBottom="8dp"
+        android:gravity="center"/>
+
+
+    <TextView
+        android:id="@+id/emailSubtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="We’ll send you a code to your email to reset your password"
+        android:textSize="16sp"
+        android:textColor="@android:color/black"
+        android:layout_marginBottom="24dp"
+        android:gravity="center"/>
+
+
+    <EditText
+        android:id="@+id/emailPassreset"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="email"
+        android:inputType="text"
+        android:padding="16dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/edit_text_border"
+    android:textColor="@android:color/black"/>
+
+
+
+    <Button
+        android:id="@+id/button_submit_reset"
+        android:text="Submit"
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:background="@color/customButtonColor"
+        android:textColor="@android:color/white"
+        android:padding="14dp"
+        android:layout_marginTop="24dp"
+        android:textStyle="bold"
+        android:elevation="4dp"
+        android:layout_gravity="center"
+        android:contentDescription="Submit button for password reset"/>
 
 </LinearLayout>
-

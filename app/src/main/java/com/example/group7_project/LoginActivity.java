@@ -58,12 +58,15 @@ public class LoginActivity extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         textView = findViewById(R.id.signupNow);
         textView.setOnClickListener(new View.OnClickListener() {
+
             @Override
             public void onClick(View view) {
                 Intent intent = new Intent(getApplicationContext(), SignupActivity.class);
                 startActivity(intent);
                 finish();
             }
+
+
         });
 
         buttonLogin.setOnClickListener(new View.OnClickListener() {
@@ -81,7 +84,10 @@ public class LoginActivity extends AppCompatActivity {
                 loginUser(email, password);
             }
         });
+
     }
+
+
 
     private void loginUser(String email, String password){
 

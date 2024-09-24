@@ -141,6 +141,8 @@ public class SignupActivity extends AppCompatActivity {
 
     private void createUser(String name, String email, String password, String phoneNum, String birthDate, String gender, String country){
 
+
+
         Log.d("EmailValidation", "Email to be registered: " + email);
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {

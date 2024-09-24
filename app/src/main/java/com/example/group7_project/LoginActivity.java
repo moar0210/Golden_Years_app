@@ -60,12 +60,15 @@ public class LoginActivity extends AppCompatActivity {
         forgotPassword = findViewById(R.id.forgotPassword);
 
         textView.setOnClickListener(new View.OnClickListener() {
+
             @Override
             public void onClick(View view) {
                 Intent intent = new Intent(getApplicationContext(), SignupActivity.class);
                 startActivity(intent);
                 finish();
             }
+
+
         });
         forgotPassword.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -92,7 +95,10 @@ public class LoginActivity extends AppCompatActivity {
                 loginUser(email, password);
             }
         });
+
     }
+
+
 
     private void loginUser(String email, String password){
 

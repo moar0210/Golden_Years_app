@@ -19,5 +19,6 @@
     <string name="logoDescription">logon</string>
     <string name="login_button_description">description for login</string>
     <string name="forgot_password">Forgot the password?</string>
+    <string name="remember_me">Remember me</string>
 
 </resources>

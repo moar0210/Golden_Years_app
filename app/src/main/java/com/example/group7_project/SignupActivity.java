@@ -137,9 +137,6 @@ public class SignupActivity extends AppCompatActivity {
 
                 if(checkValid(name, phoneNum, birthDate, country, email, password)){
                     createUser(name, email, password, phoneNum, birthDate, gender, country);
-                    Intent intent = new Intent(SignupActivity.this, MainActivity.class);
-                    startActivity(intent);
-                    finish();
                 }
             }
         });
@@ -153,36 +150,28 @@ public class SignupActivity extends AppCompatActivity {
                     @Override
                     public void onComplete(@NonNull Task<AuthResult> task) {
                         if (task.isSuccessful()) {
-                            currentUser = mAuth.getCurrentUser();
+                            FirebaseUser currentUser = task.getResult().getUser();
                             if (currentUser != null) {
                                 User user = new User(name, email, password, phoneNum, birthDate, gender, country);
-                                writeUserToDatabase(user);
+                                writeUserToDatabase(currentUser, user);
                             }
                         } else {
                             Exception exception = task.getException();
-                            String errorMessage = exception != null ? exception.getMessage() : "Unknown error";
-                            Log.e("SignupError", "Failed to create user: " + errorMessage);
-
-                            if (exception instanceof FirebaseAuthWeakPasswordException) {
-                                Toast.makeText(SignupActivity.this, "Weak password. Minimum 6 characters.", Toast.LENGTH_LONG).show();
-                            } else if (exception instanceof FirebaseAuthInvalidCredentialsException) {
-                                Toast.makeText(SignupActivity.this, "Invalid email format.", Toast.LENGTH_LONG).show();
-                            } else if (exception instanceof FirebaseAuthUserCollisionException) {
-                                Toast.makeText(SignupActivity.this, "This email is already registered.", Toast.LENGTH_LONG).show();
-                            } else {
-                                Toast.makeText(SignupActivity.this, "Failed to create user: " + errorMessage, Toast.LENGTH_LONG).show();
-                            }
+                            handleErrors(exception);
                         }
                     }
                 });
     }
 
-    private void writeUserToDatabase(User user){
+    private void writeUserToDatabase(FirebaseUser currentUser, User user){
         usersRef = database.getReference("users");
         usersRef.child(currentUser.getUid()).setValue(user)
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()){
                         Log.d("Firebase", "User created and data was saved successfully.");
+                        Intent intent = new Intent(SignupActivity.this, MainActivity.class);
+                        startActivity(intent);
+                        finish();
                     } else {
                         Log.d("Firebase", "Error saving user data.", task.getException());
                     }
@@ -225,5 +214,20 @@ public class SignupActivity extends AppCompatActivity {
             return false;
         }
         return true;
+    }
+
+    private void handleErrors(Exception exception) {
+        String errorMessage = exception != null ? exception.getMessage() : "Unknown error";
+        Log.e("SignupError", "Failed to create user: " + errorMessage);
+
+        if (exception instanceof FirebaseAuthWeakPasswordException) {
+            Toast.makeText(SignupActivity.this, "Weak password. Minimum 6 characters.", Toast.LENGTH_LONG).show();
+        } else if (exception instanceof FirebaseAuthInvalidCredentialsException) {
+            Toast.makeText(SignupActivity.this, "Invalid email format.", Toast.LENGTH_LONG).show();
+        } else if (exception instanceof FirebaseAuthUserCollisionException) {
+            Toast.makeText(SignupActivity.this, "This email is already registered.", Toast.LENGTH_LONG).show();
+        } else {
+            Toast.makeText(SignupActivity.this, "Failed to create user: " + errorMessage, Toast.LENGTH_LONG).show();
+        }
     }
 }

@@ -25,7 +25,7 @@ import com.google.firebase.auth.FirebaseUser;
 public class LoginActivity extends AppCompatActivity {
 
     TextInputEditText editTextEmail, editTextPassword;
-    TextView textView;
+    TextView  textView, forgotPassword;
     Button buttonLogin;
     FirebaseAuth mAuth;
     FirebaseUser currentUser;
@@ -57,6 +57,8 @@ public class LoginActivity extends AppCompatActivity {
         buttonLogin = findViewById(R.id.button_login);
         mAuth = FirebaseAuth.getInstance();
         textView = findViewById(R.id.signupNow);
+        forgotPassword = findViewById(R.id.forgotPassword);
+
         textView.setOnClickListener(new View.OnClickListener() {
 
             @Override
@@ -68,6 +70,15 @@ public class LoginActivity extends AppCompatActivity {
 
 
         });
+        forgotPassword.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                // Intent to open ForgotPass activity
+                Intent intent = new Intent(LoginActivity.this, ForgotPass.class);
+                startActivity(intent);
+            }
+        });
+
 
         buttonLogin.setOnClickListener(new View.OnClickListener() {
             @Override

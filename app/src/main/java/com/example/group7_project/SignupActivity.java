@@ -3,11 +3,7 @@ package com.example.group7_project;
 import android.content.Intent;
 import android.os.Bundle;
 import android.app.DatePickerDialog;
-import android.widget.DatePicker;
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Locale;
-
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -20,8 +16,8 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.RadioGroup;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.gms.tasks.OnCompleteListener;
@@ -41,7 +37,7 @@ public class SignupActivity extends AppCompatActivity {
     TextInputEditText editTextEmail, editTextPassword, editTextName, editTextPhoneNum, editTextBirthDate, editTextCountry;
     String gender;
     RadioGroup radioGroupGender;
-    TextView textView;
+    ImageView arrow_button;
     Button buttonSignup;
     FirebaseAuth mAuth;
     FirebaseUser currentUser;
@@ -105,8 +101,8 @@ public class SignupActivity extends AppCompatActivity {
         });
 
         mAuth = FirebaseAuth.getInstance();
-        textView = findViewById(R.id.loginNow);
-        textView.setOnClickListener(new View.OnClickListener() {
+        arrow_button = findViewById(R.id.back_button);
+        arrow_button.setOnClickListener(new View.OnClickListener() {
 
             @Override
             public void onClick(View view) {
@@ -116,10 +112,11 @@ public class SignupActivity extends AppCompatActivity {
             }
         });
 
+
         buttonSignup.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                
+
                 String email, password, name, phoneNum, birthDate, country;
                 email       = String.valueOf(editTextEmail.getText()).trim();
                 password    = String.valueOf(editTextPassword.getText());
@@ -169,14 +166,14 @@ public class SignupActivity extends AppCompatActivity {
         usersRef = database.getReference("users");
         usersRef.child(currentUser.getUid()).setValue(user)
                 .addOnCompleteListener(task -> {
-                   if (task.isSuccessful()){
-                       Log.d("Firebase", "User created and data was saved successfully.");
-                       Intent intent = new Intent(SignupActivity.this, MainActivity.class);
-                       startActivity(intent);
-                       finish();
-                   } else {
-                       Log.d("Firebase", "Error saving user data.", task.getException());
-                   }
+                    if (task.isSuccessful()){
+                        Log.d("Firebase", "User created and data was saved successfully.");
+                        Intent intent = new Intent(SignupActivity.this, MainActivity.class);
+                        startActivity(intent);
+                        finish();
+                    } else {
+                        Log.d("Firebase", "Error saving user data.", task.getException());
+                    }
                 });
     }
 

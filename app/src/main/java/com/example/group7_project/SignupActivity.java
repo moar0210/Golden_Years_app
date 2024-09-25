@@ -20,6 +20,7 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -41,7 +42,7 @@ public class SignupActivity extends AppCompatActivity {
     TextInputEditText editTextEmail, editTextPassword, editTextName, editTextPhoneNum, editTextBirthDate, editTextCountry;
     String gender;
     RadioGroup radioGroupGender;
-    TextView textView;
+    ImageView arrow_button;
     Button buttonSignup;
     FirebaseAuth mAuth;
     FirebaseUser currentUser;
@@ -105,8 +106,8 @@ public class SignupActivity extends AppCompatActivity {
         });
 
         mAuth = FirebaseAuth.getInstance();
-        textView = findViewById(R.id.loginNow);
-        textView.setOnClickListener(new View.OnClickListener() {
+        arrow_button = findViewById(R.id.back_button);
+        arrow_button.setOnClickListener(new View.OnClickListener() {
 
             @Override
             public void onClick(View view) {
@@ -115,6 +116,7 @@ public class SignupActivity extends AppCompatActivity {
                 finish();
             }
         });
+
 
         buttonSignup.setOnClickListener(new View.OnClickListener() {
             @Override

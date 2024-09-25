@@ -9,6 +9,17 @@
     android:layout_height="match_parent"
     android:background="@android:color/white"
     tools:context=".SignupActivity">
+
+
+    <ImageView
+        android:id="@+id/back_button"
+        android:layout_width="36dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:src="@drawable/arrowleft" />
+
     <ImageView
         android:id="@+id/logoIcon"
         android:layout_width="200dp"
@@ -156,16 +167,6 @@
         android:layout_gravity="center"
         android:contentDescription="@string/login_button_description"/>
 
-
-
-    <TextView
-        android:id="@+id/loginNow"
-        android:text="@string/click_here_to_login_now"
-        android:gravity="center"
-        android:textStyle="bold"
-        android:layout_margin="10dp"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
 
 </LinearLayout>
 

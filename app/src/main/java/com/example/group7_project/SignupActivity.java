@@ -169,14 +169,14 @@ public class SignupActivity extends AppCompatActivity {
         usersRef = database.getReference("users");
         usersRef.child(currentUser.getUid()).setValue(user)
                 .addOnCompleteListener(task -> {
-                    if (task.isSuccessful()){
-                        Log.d("Firebase", "User created and data was saved successfully.");
-                        Intent intent = new Intent(SignupActivity.this, MainActivity.class);
-                        startActivity(intent);
-                        finish();
-                    } else {
-                        Log.d("Firebase", "Error saving user data.", task.getException());
-                    }
+                   if (task.isSuccessful()){
+                       Log.d("Firebase", "User created and data was saved successfully.");
+                       Intent intent = new Intent(SignupActivity.this, MainActivity.class);
+                       startActivity(intent);
+                       finish();
+                   } else {
+                       Log.d("Firebase", "Error saving user data.", task.getException());
+                   }
                 });
     }
 

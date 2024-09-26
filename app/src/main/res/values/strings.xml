@@ -20,5 +20,14 @@
     <string name="login_button_description">description for login</string>
     <string name="forgot_password">Forgot the password?</string>
     <string name="remember_me">Remember me</string>
+    <string-array name="countries_array">
+        <item>Norway</item>
+        <item>Finland</item>
+        <item>Denmark</item>
+        <item>Sweden</item>
+        <!-- Add all countries here -->
+    </string-array>
+
+
 
 </resources>

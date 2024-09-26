@@ -10,7 +10,6 @@
     android:background="@android:color/white"
     tools:context=".SignupActivity">
 
-
     <ImageView
         android:id="@+id/back_button"
         android:layout_width="36dp"
@@ -75,8 +74,6 @@
             android:inputType="textPassword" />
     </com.google.android.material.textfield.TextInputLayout>
 
-
-
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -122,9 +119,6 @@
             android:padding="12dp" />
     </com.google.android.material.textfield.TextInputLayout>
 
-
-
-
     <RadioGroup
         android:id="@+id/radio_roup_gender"
         android:layout_width="wrap_content"
@@ -154,7 +148,7 @@
     <Button
         android:id="@+id/button_signup"
         android:text="@string/sign_up"
-       android:textColor="@android:color/white"
+        android:textColor="@android:color/white"
         android:layout_width="300dp"
         android:layout_height="wrap_content"
         android:background="@color/customButtonColor"

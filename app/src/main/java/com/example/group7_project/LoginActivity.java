@@ -73,7 +73,6 @@ public class LoginActivity extends AppCompatActivity {
         forgotPassword.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                // Intent to open ForgotPass activity
                 Intent intent = new Intent(LoginActivity.this, ForgotPass.class);
                 startActivity(intent);
             }

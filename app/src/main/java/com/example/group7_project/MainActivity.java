@@ -39,6 +39,7 @@ public class MainActivity extends AppCompatActivity {
         user = auth.getCurrentUser();
         buttonLogout = findViewById(R.id.logout);
         textView = findViewById(R.id.user);
+        Button buttonActivity = findViewById(R.id.activitys);
 
         if(user == null){
             loginView();
@@ -54,6 +55,16 @@ public class MainActivity extends AppCompatActivity {
                 loginView();
             }
         });
+
+        buttonActivity.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent intent = new Intent(getApplicationContext(), ActivityPage.class);
+                startActivity(intent);
+                finish();
+            }
+        });
+
     }
 
     private void loginView(){

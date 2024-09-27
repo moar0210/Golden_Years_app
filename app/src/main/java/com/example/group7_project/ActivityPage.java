@@ -1,6 +1,5 @@
 package com.example.group7_project;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.app.DatePickerDialog;
@@ -34,30 +33,49 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
 public class ActivityPage extends AppCompatActivity {
-    DatabaseReference usersRef;
+    DatabaseReference activitiesRef;
     FirebaseDatabase database;
+    FirebaseAuth mAuth;
 
-    public void onComplete(@NonNull Task<AuthResult> task) {
-        if (task.isSuccessful()) {
-            FirebaseUser currentUser = task.getResult().getUser();
-            if (currentUser != null) {
-                //Activity activity = new Activity("Läsning",20);
-                //writeUserToDatabase(currentUser, activity);
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_page);
+
+        database = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
+        mAuth = FirebaseAuth.getInstance();
+
+        Button buttonAddActivity = findViewById(R.id.button_add_activity);
+        buttonAddActivity.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                addActivity();
             }
+        });
+    }
+
+    private void addActivity() {
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+        if (currentUser != null) {
+            String activityName = "Walking";
+            int points = 20;
+            String repetition = "Weekly";
+            UserActivity activity = new UserActivity(activityName, points, currentUser.getUid(), repetition);
+            writeActivityToDatabase(currentUser, activity);
         } else {
-            Exception exception = task.getException();
-            //handleErrors(exception);
+            Toast.makeText(this, "User not logged in", Toast.LENGTH_SHORT).show();
         }
     }
 
-    private void writeUserToDatabase(FirebaseUser currentUser, Activity activity){
-        usersRef = database.getReference("users");
-        usersRef.child(currentUser.getUid()).setValue(activity)
+    private void writeActivityToDatabase(FirebaseUser currentUser, UserActivity activity) {
+        activitiesRef = database.getReference("activities");
+        activitiesRef.child(currentUser.getUid()).push().setValue(activity)
                 .addOnCompleteListener(task -> {
-                    if (task.isSuccessful()){
-                        Log.d("Firebase", "User created and data was saved successfully.");
+                    if (task.isSuccessful()) {
+                        Log.d("Firebase", "Activity saved successfully.");
+                        Toast.makeText(ActivityPage.this, "Activity added!", Toast.LENGTH_SHORT).show();
                     } else {
-                        Log.d("Firebase", "Error saving user data.", task.getException());
+                        Log.d("Firebase", "Error saving activity data.", task.getException());
                     }
                 });
     }

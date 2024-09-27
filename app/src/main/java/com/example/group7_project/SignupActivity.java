@@ -37,7 +37,8 @@ public class SignupActivity extends AppCompatActivity {
     TextInputEditText editTextEmail, editTextPassword, editTextName, editTextPhoneNum, editTextBirthDate, editTextCountry;
     String gender;
     RadioGroup radioGroupGender;
-    ImageView arrow_button;
+    //ImageView arrow_button;
+    Button arrow_button;
     Button buttonSignup;
     FirebaseAuth mAuth;
     FirebaseUser currentUser;
@@ -82,12 +83,11 @@ public class SignupActivity extends AppCompatActivity {
             new DatePickerDialog(
                     SignupActivity.this,
                     (view, year, monthOfYear, dayOfMonth) ->
-                            editTextBirthDate.setText(dayOfMonth + "/" + (monthOfYear + 1) + "/" + year),
-                    calendar.get(Calendar.YEAR),
-                    calendar.get(Calendar.MONTH),
-                    calendar.get(Calendar.DAY_OF_MONTH)
+                            editTextBirthDate.setText(dayOfMonth + "/" + (monthOfYear + 1) + "/" + year),1960,
+                    calendar.get(Calendar.JANUARY),1
             ).show();
         });
+
 
         radioGroupGender.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override
@@ -96,6 +96,9 @@ public class SignupActivity extends AppCompatActivity {
                     gender = "Male";
                 } else if (checkedId == R.id.radio_female) {
                     gender = "Female";
+                }
+                else if (checkedId == R.id.radio_other) {
+                    gender = "Other";
                 }
             }
         });
@@ -111,7 +114,7 @@ public class SignupActivity extends AppCompatActivity {
                 finish();
             }
         });
-
+        editTextCountry.setText("Sweden");
 
         buttonSignup.setOnClickListener(new View.OnClickListener() {
             @Override

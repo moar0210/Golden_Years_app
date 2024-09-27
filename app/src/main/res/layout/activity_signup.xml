@@ -17,11 +17,12 @@
         android:gravity="start">
 
         <Button
-            android:id="@+id/loginNow"
+            android:id="@+id/back_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Back"
             android:layout_margin="16dp" />
+
     </LinearLayout>
 
     <TextView
@@ -107,6 +108,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/female" />
+            <RadioButton
+                android:id="@+id/radio_other"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Other" />
         </RadioGroup>
     </LinearLayout>
 

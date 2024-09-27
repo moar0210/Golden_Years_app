@@ -5,19 +5,22 @@ public class UserActivity {
     private int points;
     private String userId;
     private String repetition;
+    private String category;
 
-
-    public UserActivity() {
-    }
-
-
-    public UserActivity(String name, int points, String userId, String repetition) {
+    public UserActivity(String name, int points, String userId, String repetition, String category) {
         this.name = name;
         this.points = points;
         this.userId = userId;
         this.repetition = repetition;
+        this.category = category;
     }
 
+    @Override
+    public String toString() {
+        return getName();
+    }
+
+    // Getters and Setters
     public String getName() {
         return name;
     }
@@ -48,5 +51,13 @@ public class UserActivity {
 
     public void setRepetition(String repetition) {
         this.repetition = repetition;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
     }
 }

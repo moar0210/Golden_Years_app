@@ -9,6 +9,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -27,6 +28,8 @@ public class ActivityPage extends AppCompatActivity {
     FirebaseAuth mAuth;
 
     private List<UserActivity> activities;
+    private TextView pointsDisplay;
+    private TextView statusMessage;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,6 +38,10 @@ public class ActivityPage extends AppCompatActivity {
 
         database = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
         mAuth = FirebaseAuth.getInstance();
+
+        //ref till TextViews
+        pointsDisplay = findViewById(R.id.points_display);
+        statusMessage = findViewById(R.id.status_message);
 
         initializeActivities();
         setupSpinner();
@@ -49,7 +56,7 @@ public class ActivityPage extends AppCompatActivity {
                     UserActivity selectedActivity = activities.get(position);
                     addActivity(selectedActivity);
                 } else {
-                    Toast.makeText(ActivityPage.this, "Please select an activity", Toast.LENGTH_SHORT).show();
+                    statusMessage.setText("Please select an activity");
                 }
             }
         });
@@ -80,21 +87,35 @@ public class ActivityPage extends AppCompatActivity {
         Spinner activitySpinner = findViewById(R.id.activity_spinner);
         ActivityNameAdapter adapter = new ActivityNameAdapter(this, activities);
         activitySpinner.setAdapter(adapter);
+
+        // Uppdatera poängvisningen när en aktivitet väljs
+        activitySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> adapterView, View view, int position, long l) {
+                UserActivity selectedActivity = activities.get(position);
+                pointsDisplay.setText("Points for selected activity: " + selectedActivity.getPoints());
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> adapterView) {
+                pointsDisplay.setText("Points for selected activity: 0");
+            }
+        });
     }
 
     private void addActivity(UserActivity activity) {
         FirebaseUser currentUser = mAuth.getCurrentUser();
         if (currentUser != null) {
             activity.setUserId(currentUser.getUid());
-            if(activity.getName() == ""){
-                Toast.makeText(this, "Choose an activity", Toast.LENGTH_SHORT).show();
+            if(activity.getName().isEmpty()){
+                statusMessage.setText("Choose an activity");
             }
             else{
                 writeActivityToDatabase(currentUser, activity);
             }
 
         } else {
-            Toast.makeText(this, "User not logged in", Toast.LENGTH_SHORT).show();
+            statusMessage.setText("User not logged in");
         }
     }
 

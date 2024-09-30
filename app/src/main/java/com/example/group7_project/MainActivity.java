@@ -23,7 +23,6 @@ public class MainActivity extends AppCompatActivity {
     FirebaseUser user;
     TextView textView;
 
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

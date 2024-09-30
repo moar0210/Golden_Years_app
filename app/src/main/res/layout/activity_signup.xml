@@ -112,12 +112,15 @@
         android:maxWidth="488dp"
         android:hint="@string/country">
 
-        <com.google.android.material.textfield.TextInputEditText
+        <AutoCompleteTextView
             android:id="@+id/country"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="12dp" />
+            android:padding="12dp"
+            android:text="Sweden"
+            android:inputType="none" />
     </com.google.android.material.textfield.TextInputLayout>
+
 
     <RadioGroup
         android:id="@+id/radio_roup_gender"
@@ -138,6 +141,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/female"
+            android:textSize="20sp"
+            android:padding="8dp" />
+
+        <RadioButton
+            android:id="@+id/radio_other"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/other"
             android:textSize="20sp"
             android:padding="8dp" />
     </RadioGroup>

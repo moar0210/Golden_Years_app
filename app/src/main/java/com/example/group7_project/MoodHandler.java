@@ -1,5 +1,6 @@
 package com.example.group7_project;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -9,8 +10,11 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -19,6 +23,7 @@ import java.util.Date;
 
 public class MoodHandler extends AppCompatActivity {
 
+    private static final int WEEK       = 7;
     private static final int HAPPY      = 4;
     private static final int ENERGETIC  = 3;
     private static final int SATISFIED  = 2;
@@ -34,6 +39,7 @@ public class MoodHandler extends AppCompatActivity {
     FirebaseDatabase database;
     DatabaseReference databaseRef;
     Button happy, energetic, satisfied, relaxed, neutral, worried, frustrated, tired, sad;
+    Button back, read;
 
     @Override
     public void onStart(){
@@ -58,6 +64,25 @@ public class MoodHandler extends AppCompatActivity {
         tired       = findViewById(R.id.button_tired);
         sad         = findViewById(R.id.button_sad);
         createListeners(happy, energetic, satisfied, relaxed, neutral, worried, frustrated, tired, sad);
+
+        back = findViewById(R.id.back_button);
+        back.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View view) {
+                mainView();
+            }
+        });
+
+        // BUTTON TO TEST
+        read = findViewById(R.id.read_mood);
+        read.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View view) {
+                getMood("02-10-24");
+            }
+        });
     }
 
     public String getDate(){
@@ -67,13 +92,43 @@ public class MoodHandler extends AppCompatActivity {
         return formattedDate;
     }
 
-    /*public int getMood(String date){
-        // Read mood from database and return it
+    public void getMood(String date) {
+        if (currentUser == null) {
+            Toast.makeText(MoodHandler.this, "User not authenticated.", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         String uID = currentUser.getUid();
         databaseRef = database.getReference("moods/" + uID + "/" + date + "/mood");
 
-        return 0;
+        databaseRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot dataSnapshot) {
+                if (dataSnapshot.exists()) {
+                    Integer mood = dataSnapshot.getValue(Integer.class);
+                    if (mood != null) {
+                        Toast.makeText(MoodHandler.this, "Retrieved mood: " + mood, Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(MoodHandler.this, "Mood not found.", Toast.LENGTH_SHORT).show();
+                    }
+                } else {
+                    Toast.makeText(MoodHandler.this, "No mood entry for this date.", Toast.LENGTH_SHORT).show();
+                }
+            }
+            @Override
+            public void onCancelled(DatabaseError databaseError) {
+                Toast.makeText(MoodHandler.this, "Database error: " + databaseError.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    /*public void getWeekAvgMood(String monday){
+        int days = 0;
+        int moods[];
+        String date = getDate();
+        for (int i = 0; i < WEEK; i++){
+            moods[i] = getMood(date);
+        }
     }*/
 
     private void handleMood(int mood){
@@ -163,5 +218,11 @@ public class MoodHandler extends AppCompatActivity {
                 handleMood(SAD);
             }
         });
+    }
+
+    private void mainView(){
+        Intent intent = new Intent(getApplicationContext(), LoginActivity.class);
+        startActivity(intent);
+        finish();
     }
 }

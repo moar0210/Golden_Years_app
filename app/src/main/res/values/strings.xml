@@ -34,5 +34,7 @@
     <string name="mood_popup">Mood PopUp</string>
     <string name="tired">Tired</string>
     <string name="how_do_you_feel_today">How do you feel today?</string>
+    <string name="back">Back</string>
+    <string name="read_mood">Read mood</string>
 
 </resources>

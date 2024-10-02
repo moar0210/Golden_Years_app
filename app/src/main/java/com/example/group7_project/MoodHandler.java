@@ -7,6 +7,16 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+
 public class MoodHandler extends AppCompatActivity {
 
     private static final int HAPPY      = 4;
@@ -19,12 +29,24 @@ public class MoodHandler extends AppCompatActivity {
     private static final int TIRED      = -3;
     private static final int SAD        = -4;
 
+    FirebaseAuth mAuth;
+    FirebaseUser currentUser;
+    FirebaseDatabase database;
+    DatabaseReference databaseRef;
     Button happy, energetic, satisfied, relaxed, neutral, worried, frustrated, tired, sad;
+
+    @Override
+    public void onStart(){
+        super.onStart();
+        currentUser = mAuth.getCurrentUser();
+        database = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.window_mood);
+        mAuth = FirebaseAuth.getInstance();
 
         happy       = findViewById(R.id.button_happy);
         energetic   = findViewById(R.id.button_energetic);
@@ -38,20 +60,52 @@ public class MoodHandler extends AppCompatActivity {
         createListeners(happy, energetic, satisfied, relaxed, neutral, worried, frustrated, tired, sad);
     }
 
+    public String getDate(){
+        Date date = Calendar.getInstance().getTime();
+        SimpleDateFormat formatter = new SimpleDateFormat("dd-MM-yy");
+        String formattedDate = formatter.format(date);
+        return formattedDate;
+    }
+
+    /*public int getMood(String date){
+        // Read mood from database and return it
+
+        String uID = currentUser.getUid();
+        databaseRef = database.getReference("moods/" + uID + "/" + date + "/mood");
+
+        return 0;
+    }*/
+
     private void handleMood(int mood){
-            String msg = "";
-            switch(mood) {
-                case HAPPY:     msg = "Happy";      break;
-                case ENERGETIC: msg = "Energetic";  break;
-                case SATISFIED: msg = "Satisfied";  break;
-                case RELAXED:   msg = "Relaxed";    break;
-                case NEUTRAL:   msg = "Neutral";    break;
-                case WORRIED:   msg = "Worried";    break;
-                case FRUSTRATED:msg = "Frustrated"; break;
-                case TIRED:     msg = "Tired";      break;
-                case SAD:       msg = "Sad";        break;
-            }
-            Toast.makeText(MoodHandler.this, "Entered mood: " + msg, Toast.LENGTH_SHORT).show();
+        String msg = "";
+        switch(mood) {
+            case HAPPY:     msg = "Happy";      break;
+            case ENERGETIC: msg = "Energetic";  break;
+            case SATISFIED: msg = "Satisfied";  break;
+            case RELAXED:   msg = "Relaxed";    break;
+            case NEUTRAL:   msg = "Neutral";    break;
+            case WORRIED:   msg = "Worried";    break;
+            case FRUSTRATED:msg = "Frustrated"; break;
+            case TIRED:     msg = "Tired";      break;
+            case SAD:       msg = "Sad";        break;
+        }
+        Toast.makeText(MoodHandler.this, "Entered mood: " + msg, Toast.LENGTH_SHORT).show();
+        writeMood(mood);
+    }
+
+    private void writeMood(int mood){
+        if(currentUser != null){
+            String uID = currentUser.getUid();
+            String date = getDate();
+            databaseRef = database.getReference("moods/" + uID + "/" + date + "/mood");
+            databaseRef.setValue(mood).addOnCompleteListener(task -> {
+                if (task.isSuccessful()) {
+                    Toast.makeText(MoodHandler.this, "Mood saved successfully", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(MoodHandler.this, "Failed to save mood", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
     }
 
     private void createListeners(Button happy, Button energetic, Button satisfied, Button relaxed, Button neutral, Button worried, Button frustrated, Button tired, Button sad){

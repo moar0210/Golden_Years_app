@@ -8,6 +8,10 @@
     android:layout_gravity="center"
     android:layout_margin="16dp">
 
+    <TextView
+        android:text="@string/how_do_you_feel_today"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
     <Button
         android:text="@string/happy"
         android:id="@+id/button_happy"
@@ -51,7 +55,7 @@
         android:layout_height="wrap_content" />
 
     <Button
-        android:text="Tired"
+        android:text="@string/tired"
         android:id="@+id/button_tired"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content" />

@@ -32,5 +32,7 @@
     <string name="frustrated">Frustrated</string>
     <string name="sad">Sad</string>
     <string name="mood_popup">Mood PopUp</string>
+    <string name="tired">Tired</string>
+    <string name="how_do_you_feel_today">How do you feel today?</string>
 
 </resources>

@@ -74,13 +74,13 @@ public class MoodHandler extends AppCompatActivity {
             }
         });
 
-        // BUTTON TO TEST
+        // BUTTON TO TEST READING
         read = findViewById(R.id.read_mood);
         read.setOnClickListener(new View.OnClickListener() {
 
             @Override
             public void onClick(View view) {
-                getMood("02-10-24");
+                getMood(getDate());
             }
         });
     }

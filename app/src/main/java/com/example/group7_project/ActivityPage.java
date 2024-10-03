@@ -18,9 +18,12 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ServerValue;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ActivityPage extends AppCompatActivity {
     DatabaseReference activitiesRef;
@@ -52,8 +55,13 @@ public class ActivityPage extends AppCompatActivity {
             public void onClick(View view) {
                 Spinner activitySpinner = findViewById(R.id.activity_spinner);
                 int position = activitySpinner.getSelectedItemPosition();
+
                 if (position != AdapterView.INVALID_POSITION) {
                     UserActivity selectedActivity = activities.get(position);
+
+                    //TIDSSTÄMPEL FÖR NÄR AKTIVITET REGISTRERAS
+                    selectedActivity.setTimestamp(System.currentTimeMillis());
+                    // lägger till aktiviteten i databasen.
                     addActivity(selectedActivity);
                 } else {
                     statusMessage.setText("Please select an activity");
@@ -65,22 +73,22 @@ public class ActivityPage extends AppCompatActivity {
     private void initializeActivities() {
         activities = new ArrayList<>();
 
-        activities.add(new UserActivity("", 0, "", "None", "")); //Used for spinner start.
+        activities.add(new UserActivity("Select here", 0, "", "None", "", 0)); //Used for spinner start.
 
-        activities.add(new UserActivity("Walking", 20, "", "None", "Physical Activities"));
-        activities.add(new UserActivity("Light Exercise", 20, "", "None", "Physical Activities"));
+        activities.add(new UserActivity("Walking", 20, "", "None", "Physical Activities", 0));
+        activities.add(new UserActivity("Light Exercise", 20, "", "None", "Physical Activities", 0));
 
-        activities.add(new UserActivity("Reading", 10, "", "None", "Mental Activities"));
-        activities.add(new UserActivity("Writing", 10, "", "None", "Mental Activities"));
-        activities.add(new UserActivity("Meditation", 20, "", "None", "Mental Activities"));
+        activities.add(new UserActivity("Reading", 10, "", "None", "Mental Activities", 0));
+        activities.add(new UserActivity("Writing", 10, "", "None", "Mental Activities", 0));
+        activities.add(new UserActivity("Meditation", 20, "", "None", "Mental Activities", 0));
 
-        activities.add(new UserActivity("Social Interactions", 20, "", "None", "Social Activities"));
-        activities.add(new UserActivity("Phone Calls", 10, "", "None", "Social Activities"));
-        activities.add(new UserActivity("Volunteering", 20, "", "None", "Social Activities"));
+        activities.add(new UserActivity("Social Interactions", 20, "", "None", "Social Activities", 0));
+        activities.add(new UserActivity("Phone Calls", 10, "", "None", "Social Activities", 0));
+        activities.add(new UserActivity("Volunteering", 20, "", "None", "Social Activities", 0));
 
-        activities.add(new UserActivity("Gardening", 20, "", "None", "Leisure Activities"));
-        activities.add(new UserActivity("Music", 10, "", "None", "Leisure Activities"));
-        activities.add(new UserActivity("Pet Care", 10, "", "None", "Leisure Activities"));
+        activities.add(new UserActivity("Gardening", 20, "", "None", "Leisure Activities", 0));
+        activities.add(new UserActivity("Music", 10, "", "None", "Leisure Activities", 0));
+        activities.add(new UserActivity("Pet Care", 10, "", "None", "Leisure Activities", 0));
     }
 
     private void setupSpinner() {
@@ -122,7 +130,16 @@ public class ActivityPage extends AppCompatActivity {
 
     private void writeActivityToDatabase(FirebaseUser currentUser, UserActivity activity) {
         activitiesRef = database.getReference("activities");
-        activitiesRef.child(currentUser.getUid()).push().setValue(activity)
+
+        Map<String, Object> activityData = new HashMap<>();
+        activityData.put("name", activity.getName());
+        activityData.put("points", activity.getPoints());
+        activityData.put("category", activity.getCategory());
+        activityData.put("repetition", activity.getRepetition());
+        activityData.put("userId", currentUser.getUid());
+        activityData.put("timestamp", ServerValue.TIMESTAMP); //SERVER TIMESTAMP
+
+        activitiesRef.child(currentUser.getUid()).push().setValue(activityData)
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
                         Log.d("Firebase", "Activity saved successfully.");

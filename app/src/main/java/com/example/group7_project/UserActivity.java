@@ -6,13 +6,25 @@ public class UserActivity {
     private String userId;
     private String repetition;
     private String category;
+    private long timestamp;
 
-    public UserActivity(String name, int points, String userId, String repetition, String category) {
+    public UserActivity(String name, int points, String userId, String repetition, String category, long timestamp) {
         this.name = name;
         this.points = points;
         this.userId = userId;
         this.repetition = repetition;
         this.category = category;
+        this.timestamp = timestamp;
+    }
+
+    public UserActivity() {}
+
+    public long getTimestamp() {
+        return timestamp;
+    }
+
+    public void setTimestamp(long timestamp){
+        this.timestamp = timestamp;
     }
 
     @Override
@@ -60,4 +72,5 @@ public class UserActivity {
     public void setCategory(String category) {
         this.category = category;
     }
+
 }

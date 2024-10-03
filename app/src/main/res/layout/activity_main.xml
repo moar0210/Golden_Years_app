@@ -3,36 +3,45 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
     android:gravity="center"
     android:orientation="vertical"
     android:padding="24dp"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
     tools:context=".MainActivity">
 
     <TextView
-        android:id="@+id/user"
-        android:text="User Email"
-        android:textSize="18sp"
-        android:paddingBottom="10dp"
+        android:id="@+id/daily_points"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        tools:context=".MainActivity"/>
+        android:text="Total points today: 0"
+        android:textSize="18sp"
+        android:layout_gravity="center"
+        android:padding="16dp" />
+
+    <TextView
+        android:id="@+id/user"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingBottom="10dp"
+        android:text="User Email"
+        android:textSize="18sp"
+        tools:context=".MainActivity" />
 
     <Button
         android:id="@+id/logout"
-        android:text="Log out"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:padding="16dp" />
-
-    <Button
-        android:id="@+id/activitys"
-        android:text="Register activity"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:padding="16dp"
-        android:layout_marginTop="24dp"/>
+        android:text="Log out" />
+
+    <Button
+        android:id="@+id/activitys"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:padding="16dp"
+        android:text="Register activity" />
 
 
 </LinearLayout>

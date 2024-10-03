@@ -76,17 +76,19 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         textView.setOnClickListener(new View.OnClickListener() {
+
             @Override
             public void onClick(View view) {
                 Intent intent = new Intent(getApplicationContext(), SignupActivity.class);
                 startActivity(intent);
                 finish();
             }
+
+
         });
         forgotPassword.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                // Intent to open ForgotPass activity
                 Intent intent = new Intent(LoginActivity.this, ForgotPass.class);
                 startActivity(intent);
             }
@@ -108,7 +110,10 @@ public class LoginActivity extends AppCompatActivity {
                 loginUser(email, password);
             }
         });
+
     }
+
+
 
     private void loginUser(String email, String password){
 

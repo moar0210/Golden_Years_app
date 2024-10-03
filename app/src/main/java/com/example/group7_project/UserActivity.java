@@ -10,7 +10,6 @@ public class UserActivity {
     public UserActivity(String name, int points, String userId, String repetition, String category) {
         this.name = name;
         this.points = points;
-        this.userId = userId;
         this.repetition = repetition;
         this.category = category;
     }

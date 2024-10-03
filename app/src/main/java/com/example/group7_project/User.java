@@ -21,4 +21,8 @@ public class User {
         this.gender = gender;
         this.country = country;
     }
+
+    public String getName() {
+        return name;
+    }
 }

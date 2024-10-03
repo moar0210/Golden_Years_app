@@ -11,9 +11,27 @@
 
     <TextView
         android:id="@+id/user"
+<<<<<<< Updated upstream
         android:text="Text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content" />
+=======
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingBottom="40dp"
+        android:text="User Email"
+        android:textSize="18sp"
+        tools:context=".MainActivity" />
+
+    <TextView
+        android:id="@+id/daily_points"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Total points today: 0"
+        android:textSize="18sp"
+        android:layout_gravity="center"
+        android:paddingBottom="100dp" />
+>>>>>>> Stashed changes
 
     <Button
         android:id="@+id/logout"

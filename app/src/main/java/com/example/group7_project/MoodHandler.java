@@ -16,14 +16,12 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
-import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 
 public class MoodHandler extends AppCompatActivity {
 
-    private static final int WEEK       = 7;
     private static final int HAPPY      = 4;
     private static final int ENERGETIC  = 3;
     private static final int SATISFIED  = 2;
@@ -121,15 +119,6 @@ public class MoodHandler extends AppCompatActivity {
             }
         });
     }
-
-    /*public void getWeekAvgMood(String monday){
-        int days = 0;
-        int moods[];
-        String date = getDate();
-        for (int i = 0; i < WEEK; i++){
-            moods[i] = getMood(date);
-        }
-    }*/
 
     private void handleMood(int mood){
         String msg = "";

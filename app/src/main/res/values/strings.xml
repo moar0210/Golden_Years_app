@@ -20,6 +20,14 @@
     <string name="login_button_description">description for login</string>
     <string name="forgot_password">Forgot the password?</string>
     <string name="remember_me">Remember me</string>
+    <string name="other">Other</string>
+
+
+
+
+
+
+
 
     <string name="first_fragment_label">First Fragment</string>
     <string name="second_fragment_label">Second Fragment</string>

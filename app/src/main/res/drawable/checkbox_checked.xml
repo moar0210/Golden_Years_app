@@ -1,0 +1,26 @@
+<!-- res/drawable/checkbox_checked.xml -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Background rounded square -->
+    <item>
+        <shape>
+
+            <stroke android:width="2dp" android:color="#00FF00" />
+            <corners android:radius="8dp" />
+            <size android:width="32dp" android:height="32dp" /> <!-- Smaller size -->
+        </shape>
+    </item>
+
+    <!-- Checkmark icon -->
+    <item>
+        <vector xmlns:android="http://schemas.android.com/apk/res/android"
+            android:width="16dp"
+            android:height="16dp"
+            android:viewportWidth="24"
+            android:viewportHeight="24">
+            <path
+                android:fillColor="#00FF00"
+                android:pathData="M9,16.17L4.83,12 3.41,13.41 9,19 21,7 19.59,5.59z"/>
+        </vector>
+    </item>
+</layer-list>
+

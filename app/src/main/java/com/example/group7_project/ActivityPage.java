@@ -18,9 +18,12 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ServerValue;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ActivityPage extends AppCompatActivity {
     DatabaseReference activitiesRef;
@@ -37,15 +40,12 @@ public class ActivityPage extends AppCompatActivity {
         database = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
         mAuth = FirebaseAuth.getInstance();
 
-<<<<<<< Updated upstream
-=======
         //ref till TextViews
         pointsDisplay = findViewById(R.id.points_display);
-        statusMessage = findViewById(R.id.status_message); //todo: Behöver vi denna?
+        //statusMessage = findViewById(R.id.status_message); //todo: Behöver vi denna?
 
 
 
->>>>>>> Stashed changes
         initializeActivities();
         setupSpinner();
 
@@ -67,11 +67,8 @@ public class ActivityPage extends AppCompatActivity {
                 int position = activitySpinner.getSelectedItemPosition();
                 if (position != AdapterView.INVALID_POSITION) {
                     UserActivity selectedActivity = activities.get(position);
-<<<<<<< Updated upstream
-=======
 
                     selectedActivity.setTimestamp(System.currentTimeMillis());
->>>>>>> Stashed changes
                     addActivity(selectedActivity);
                 } else {
                     Toast.makeText(ActivityPage.this, "Please select an activity", Toast.LENGTH_SHORT).show();
@@ -106,8 +103,7 @@ public class ActivityPage extends AppCompatActivity {
         Spinner activitySpinner = findViewById(R.id.activity_spinner);
         ActivityNameAdapter adapter = new ActivityNameAdapter(this, activities);
         activitySpinner.setAdapter(adapter);
-<<<<<<< Updated upstream
-=======
+
 
         activitySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -121,40 +117,31 @@ public class ActivityPage extends AppCompatActivity {
                 pointsDisplay.setText("Points for selected activity: 0");
             }
         });
->>>>>>> Stashed changes
     }
 
     private void addActivity(UserActivity activity) {
         FirebaseUser currentUser = mAuth.getCurrentUser();
         if (currentUser != null) {
             activity.setUserId(currentUser.getUid());
-<<<<<<< Updated upstream
             if(activity.getName() == ""){
                 Toast.makeText(this, "Choose an activity", Toast.LENGTH_SHORT).show();
-=======
             if(activity.getName().equals("Select here")){
                 Toast.makeText(ActivityPage.this, "Choose an activity", Toast.LENGTH_SHORT).show();
->>>>>>> Stashed changes
             }
             else{
                 writeActivityToDatabase(currentUser, activity);
             }
 
         } else {
-<<<<<<< Updated upstream
             Toast.makeText(this, "User not logged in", Toast.LENGTH_SHORT).show();
-=======
             Toast.makeText(ActivityPage.this, "User not logged in", Toast.LENGTH_SHORT).show();
->>>>>>> Stashed changes
         }
     }
 
 
     private void writeActivityToDatabase(FirebaseUser currentUser, UserActivity activity) {
         activitiesRef = database.getReference("activities");
-<<<<<<< Updated upstream
         activitiesRef.child(currentUser.getUid()).push().setValue(activity)
-=======
 
         Map<String, Object> activityData = new HashMap<>();
         activityData.put("name", activity.getName());
@@ -165,7 +152,6 @@ public class ActivityPage extends AppCompatActivity {
         activityData.put("timestamp", ServerValue.TIMESTAMP); //From the server.
 
         activitiesRef.child(currentUser.getUid()).push().setValue(activityData)
->>>>>>> Stashed changes
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
                         Log.d("Firebase", "Activity saved successfully.");

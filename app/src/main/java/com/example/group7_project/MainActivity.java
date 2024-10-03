@@ -15,8 +15,7 @@ import android.widget.TextView;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-<<<<<<< Updated upstream
-=======
+
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -26,7 +25,6 @@ import com.google.firebase.database.ValueEventListener;
 import java.util.Calendar;
 import java.util.Map;
 import java.util.TimeZone;
->>>>>>> Stashed changes
 
 public class MainActivity extends AppCompatActivity {
 
@@ -84,11 +82,7 @@ public class MainActivity extends AppCompatActivity {
         startActivity(intent);
         finish();
     }
-<<<<<<< Updated upstream
-=======
 
-
-    // Metod för att hämta dagens poäng
     private void getDailyPoints() {
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (currentUser == null) {
@@ -149,26 +143,20 @@ public class MainActivity extends AppCompatActivity {
         }
     }*/
 
-    // MEtod kontroll om aktivitet va idag
     private boolean isToday(long timestamp) {
-        // Hämta aktuell tidszon
         TimeZone timeZone = TimeZone.getDefault();
 
-        // Skapa kalenderinstanser för UTC och aktuell tidszon
         Calendar utcCalendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
         Calendar localCalendar = Calendar.getInstance(timeZone);
 
-        // Ställ in tiden till 00:00:00 i UTC
         utcCalendar.set(Calendar.HOUR_OF_DAY, 0);
         utcCalendar.set(Calendar.MINUTE, 0);
         utcCalendar.set(Calendar.SECOND, 0);
         utcCalendar.set(Calendar.MILLISECOND, 0);
 
-        // Konvertera UTC-tiden till lokal tid
         long startOfDay = utcCalendar.getTimeInMillis() + timeZone.getOffset(utcCalendar.getTimeInMillis());
         long endOfDay = startOfDay + (24 * 60 * 60 * 1000) - 1;
 
         return timestamp >= startOfDay && timestamp <= endOfDay;
     }
->>>>>>> Stashed changes
 }

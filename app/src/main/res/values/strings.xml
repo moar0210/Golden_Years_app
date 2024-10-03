@@ -23,16 +23,7 @@
     <string name="other">Other</string>
 
 
-    <string-array name="country_array">
-        <item>Sweden</item>
-        <item>Norway</item>
-        <item>Denmark</item>
-        <item>Finland</item>
-        <item>Germany</item>
-        <item>United States</item>
-        <item>Canada</item>
 
-    </string-array>
 
 
 

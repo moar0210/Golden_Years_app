@@ -29,4 +29,20 @@
 
 
 
+    <string name="first_fragment_label">First Fragment</string>
+    <string name="second_fragment_label">Second Fragment</string>
+    <string name="happy">Happy</string>
+    <string name="energetic">Energetic</string>
+    <string name="satisfied">Satisfied</string>
+    <string name="relaxed">Relaxed</string>
+    <string name="neutral">Neutral</string>
+    <string name="worried">Worried</string>
+    <string name="frustrated">Frustrated</string>
+    <string name="sad">Sad</string>
+    <string name="mood_popup">Register mood</string>
+    <string name="tired">Tired</string>
+    <string name="how_do_you_feel_today">How do you feel today?</string>
+    <string name="back">Back</string>
+    <string name="read_mood">Read mood</string>
+
 </resources>

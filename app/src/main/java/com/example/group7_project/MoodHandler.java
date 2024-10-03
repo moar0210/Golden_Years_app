@@ -38,6 +38,7 @@ public class MoodHandler extends AppCompatActivity {
     DatabaseReference databaseRef;
     Button happy, energetic, satisfied, relaxed, neutral, worried, frustrated, tired, sad;
     Button back, read;
+    int myMood = 0;
 
     @Override
     public void onStart(){
@@ -75,10 +76,18 @@ public class MoodHandler extends AppCompatActivity {
         // BUTTON TO TEST READING
         read = findViewById(R.id.read_mood);
         read.setOnClickListener(new View.OnClickListener() {
-
             @Override
             public void onClick(View view) {
-                getMood(getDate());
+                getMood(getDate(), new IDataCallBack() {
+                    @Override
+                    public void onDataRetrieved(int mood) {
+                        Toast.makeText(MoodHandler.this, "Retrieved mood: " + mood, Toast.LENGTH_SHORT).show();
+                    }
+                    @Override
+                    public void onError(String errorMessage) {
+                        Toast.makeText(MoodHandler.this, errorMessage, Toast.LENGTH_SHORT).show();
+                    }
+                });
             }
         });
     }
@@ -90,32 +99,32 @@ public class MoodHandler extends AppCompatActivity {
         return formattedDate;
     }
 
-    public void getMood(String date) {
+    public void getMood(String date, IDataCallBack callback) {
         if (currentUser == null) {
-            Toast.makeText(MoodHandler.this, "User not authenticated.", Toast.LENGTH_SHORT).show();
+            callback.onError("No user found.");
             return;
         }
 
         String uID = currentUser.getUid();
-        databaseRef = database.getReference("moods/" + uID + "/" + date + "/mood");
-
+        DatabaseReference databaseRef = database.getReference("moods/" + uID + "/" + date + "/mood");
         databaseRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(DataSnapshot dataSnapshot) {
                 if (dataSnapshot.exists()) {
                     Integer mood = dataSnapshot.getValue(Integer.class);
                     if (mood != null) {
-                        Toast.makeText(MoodHandler.this, "Retrieved mood: " + mood, Toast.LENGTH_SHORT).show();
+                        callback.onDataRetrieved(mood);
                     } else {
-                        Toast.makeText(MoodHandler.this, "Mood not found.", Toast.LENGTH_SHORT).show();
+                        callback.onError("Unable to retrieve mood.");
                     }
                 } else {
-                    Toast.makeText(MoodHandler.this, "No mood entry for this date.", Toast.LENGTH_SHORT).show();
+                    callback.onError("No recorded mood for this date.");
                 }
             }
+
             @Override
             public void onCancelled(DatabaseError databaseError) {
-                Toast.makeText(MoodHandler.this, "Database error: " + databaseError.getMessage(), Toast.LENGTH_SHORT).show();
+                callback.onError("Database error: " + databaseError.getMessage());  // Call this on database error
             }
         });
     }

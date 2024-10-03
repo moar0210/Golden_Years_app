@@ -39,6 +39,7 @@ public class SignupActivity extends AppCompatActivity {
     TextInputEditText editTextEmail, editTextPassword, editTextName, editTextPhoneNum, editTextBirthDate, editTextCountry;
     String gender;
     RadioGroup radioGroupGender;
+    //ImageView arrow_button;
     ImageView arrow_button;
     Button buttonSignup;
     FirebaseAuth mAuth;
@@ -74,13 +75,12 @@ public class SignupActivity extends AppCompatActivity {
         editTextPassword    = findViewById(R.id.password);
         editTextName        = findViewById(R.id.name);
         editTextPhoneNum    = findViewById(R.id.phone_num);
-        //editTextCountry     = findViewById(R.id.country);
         buttonSignup        = findViewById(R.id.button_signup);
         radioGroupGender    = findViewById(R.id.radio_roup_gender);
         editTextBirthDate   = findViewById(R.id.birth_date);
         calendar            = Calendar.getInstance();
         AutoCompleteTextView editTextCountry = findViewById(R.id.country);
-        // Add this list of countries
+
         String[] countries = {"Sweden", "Norway", "Denmark", "Finland", "Iceland", "Germany", "France", "Italy", "USA"};
 
 
@@ -106,12 +106,11 @@ public class SignupActivity extends AppCompatActivity {
             new DatePickerDialog(
                     SignupActivity.this,
                     (view, year, monthOfYear, dayOfMonth) ->
-                            editTextBirthDate.setText(dayOfMonth + "/" + (monthOfYear + 1) + "/" + year),
-                    calendar.get(Calendar.YEAR),
-                    calendar.get(Calendar.MONTH),
-                    calendar.get(Calendar.DAY_OF_MONTH)
+                            editTextBirthDate.setText(dayOfMonth + "/" + (monthOfYear + 1) + "/" + year),1960,
+                    calendar.get(Calendar.JANUARY),1
             ).show();
         });
+
 
         radioGroupGender.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override
@@ -120,7 +119,8 @@ public class SignupActivity extends AppCompatActivity {
                     gender = "Male";
                 } else if (checkedId == R.id.radio_female) {
                     gender = "Female";
-                } else if (checkedId == R.id.radio_other){
+                }
+                else if (checkedId == R.id.radio_other) {
                     gender = "Other";
                 }
             }
@@ -137,6 +137,7 @@ public class SignupActivity extends AppCompatActivity {
                 finish();
             }
         });
+
 
         buttonSignup.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -165,6 +166,8 @@ public class SignupActivity extends AppCompatActivity {
     }
 
     private void createUser(String name, String email, String password, String phoneNum, String birthDate, String gender, String country){
+
+
 
         Log.d("EmailValidation", "Email to be registered: " + email);
         mAuth.createUserWithEmailAndPassword(email, password)

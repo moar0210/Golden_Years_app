@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="#E0F7F7">
+
+    <!-- Greeting Section -->
+    <RelativeLayout
+        android:id="@+id/greeting_section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        android:paddingBottom="50dp"
+        android:background="#FFFFFF">
+
+        <TextView
+            android:id="@+id/hello_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Hello, [Username]"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="#333333" />
+
+        <TextView
+            android:id="@+id/date_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="October 1, 2024"
+            android:textSize="14sp"
+            android:layout_marginTop="4dp"
+            android:textColor="#888888"
+            android:layout_below="@id/hello_text" />
+
+        <ImageView
+            android:id="@+id/notification_icon"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_alignParentEnd="true"
+            android:layout_alignParentTop="true"
+            android:src="@drawable/bell2" />
+    </RelativeLayout>
+
+    <!-- Scrollable Content Section -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_above="@id/navigation_bar"
+        android:layout_below="@id/greeting_section">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+            <LinearLayout
+                android:id="@+id/mood_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="16dp"
+                android:gravity="center">
+
+                <TextView
+                    android:id="@+id/mood_question"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="How is your mood today?"
+                    android:layout_marginTop="16dp"
+                    android:layout_gravity="center"
+                    android:textSize="18sp"
+                    android:textColor="#333333" />
+
+                <LinearLayout
+                    android:id="@+id/mood_section"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center"
+                    android:layout_marginTop="8dp">
+
+                    <ImageView
+                        android:id="@+id/mood_happy"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="8dp"
+                        android:src="@drawable/happy"
+                        android:tooltipText="Happy" />
+
+                    <ImageView
+                        android:id="@+id/mood_energetic"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="8dp"
+                        android:src="@drawable/energetic"
+                        android:tooltipText="Energetic" />
+
+                    <ImageView
+                        android:id="@+id/mood_satisfied"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="8dp"
+                        android:src="@drawable/satisfied"
+                        android:tooltipText="Satisfied" />
+
+                    <ImageView
+                        android:id="@+id/mood_relaxed"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="8dp"
+                        android:src="@drawable/relaxed"
+                        android:tooltipText="Relaxed" />
+
+                    <ImageView
+                        android:id="@+id/mood_neutral"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="8dp"
+                        android:src="@drawable/neutral"
+                        android:tooltipText="Neutral" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/mood_section_2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center"
+                    android:layout_marginTop="8dp">
+
+                    <ImageView
+                        android:id="@+id/mood_worried"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="8dp"
+                        android:src="@drawable/worried"
+                        android:tooltipText="Worried" />
+
+                    <ImageView
+                        android:id="@+id/mood_frustrated"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="8dp"
+                        android:src="@drawable/frustrated"
+                        android:tooltipText="Frustrated" />
+
+                    <ImageView
+                        android:id="@+id/mood_tired"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="8dp"
+                        android:src="@drawable/tired"
+                        android:tooltipText="Tired" />
+
+                    <ImageView
+                        android:id="@+id/mood_sad"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_margin="8dp"
+                        android:src="@drawable/sad"
+                        android:tooltipText="Sad" />
+                </LinearLayout>
+
+
+            </LinearLayout>
+
+
+
+            <!-- Goals Section -->
+            <TextView
+                android:id="@+id/goals_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Today's goals:"
+                android:layout_marginTop="24dp"
+                android:layout_marginLeft="9dp"
+                android:textSize="20sp"
+                android:textColor="#333333" />
+
+            <LinearLayout
+                android:id="@+id/goals_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#f7e0e0"
+                android:layout_marginTop="8dp">
+
+                <!-- Goal 1 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_margin="8dp"
+                    android:background="@drawable/border_layout"
+                    android:padding="16dp"
+                    android:minHeight="50dp">
+
+                    <TextView
+                        android:id="@+id/goal_1"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Walking for 30 minutes"
+                        android:textSize="16sp"
+                        android:textColor="#333333" />
+
+                    <CheckBox
+                        android:id="@+id/goal_1_check"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:button="@drawable/checkbox_selector"
+                        android:padding="8dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_margin="8dp"
+                    android:background="@drawable/border_layout"
+                    android:padding="16dp"
+                    android:minHeight="48dp">
+
+                    <TextView
+                        android:id="@+id/goal_2"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Reading for 60 minutes"
+                        android:textSize="16sp"
+                        android:textColor="#333333" />
+
+                    <CheckBox
+                        android:id="@+id/goal_2_check"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:button="@drawable/checkbox_selector"
+                        android:padding="8dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Navigation Bar -->
+    <LinearLayout
+        android:id="@+id/navigation_bar"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:layout_alignParentBottom="true"
+        android:background="#FFFFFF"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:padding="1dp"
+        android:weightSum="4">
+
+
+        <ImageView
+            android:id="@+id/nav_home"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:src="@drawable/homeicon"
+            android:background="#D3D3D3" />
+
+
+        <ImageView
+            android:id="@+id/nav_goals"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:src="@drawable/hearthicon" />
+
+        <ImageView
+            android:id="@+id/nav_insights"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:src="@drawable/leadericon" />
+
+        <ImageView
+            android:id="@+id/nav_settings"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:src="@drawable/settingicon" />
+    </LinearLayout>
+
+</RelativeLayout>

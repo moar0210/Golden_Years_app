@@ -1,0 +1,20 @@
+<!-- res/drawable/ic_heart_pulse.xml -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Heart shape -->
+    <path
+        android:fillColor="#808080"
+        android:pathData="M12,21 C12,21 4,13 4,8 C4,5 6.239,3 9,3 C10.657,3 12,4.343 12,6 C12,4.343 13.343,3 15,3 C17.761,3 20,5 20,8 C20,13 12,21 12,21 Z" />
+
+    <!-- Pulse line -->
+    <path
+        android:fillColor="#808080"
+        android:pathData="M6,11 L8,9 L10,14 L12,11 L14,13 L16,9 L18,11"
+        android:strokeWidth="1"
+        android:strokeColor="#808080"
+        android:fillType="evenOdd" />
+</vector>

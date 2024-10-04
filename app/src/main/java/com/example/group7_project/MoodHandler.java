@@ -74,7 +74,7 @@ public class MoodHandler extends AppCompatActivity {
             }
         });
 
-        // BUTTON TO TEST READING
+        // BUTTON TO TEST READING MOOD FROM DATABASE
         read = findViewById(R.id.read_mood);
         read.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -221,6 +221,8 @@ public class MoodHandler extends AppCompatActivity {
         writeMood(mood);
     }
 
+
+    // LISTENER FOR MOOD BUTTONS, handleMood() handles the rest of the functionality to save the data
     private void createListeners(Button happy, Button energetic, Button satisfied, Button relaxed, Button neutral, Button worried, Button frustrated, Button tired, Button sad){
         happy.setOnClickListener(new View.OnClickListener() {
             @Override

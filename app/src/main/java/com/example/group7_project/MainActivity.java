@@ -16,13 +16,16 @@ import android.widget.TextView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
+import java.util.Calendar;
+
 public class MainActivity extends AppCompatActivity {
 
-    Button buttonLogout;
+    static final int MOOD_TIMER = 17;
+
+    Button buttonLogout, buttonMood;
     FirebaseAuth auth;
     FirebaseUser user;
     TextView textView;
-
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,6 +68,23 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        buttonMood = findViewById(R.id.mood);
+        Calendar calendar = Calendar.getInstance();
+        int currentHour = calendar.get(Calendar.HOUR_OF_DAY);
+
+        if (currentHour >= MOOD_TIMER) {
+            buttonMood.setVisibility(View.VISIBLE);
+        } else {
+            buttonMood.setVisibility(View.GONE);
+        }
+        buttonMood.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent intent = new Intent(getApplicationContext(), MoodHandler.class);
+                startActivity(intent);
+                finish();
+            }
+        });
     }
 
     private void loginView(){

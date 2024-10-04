@@ -4,4 +4,5 @@ public interface IDataCallBack {
 
     void onError(String errorMessage);
     void onDataRetrieved(int data);
+    void onDataExists(boolean dataExists);
 }

@@ -9,6 +9,7 @@ public class User {
     public String gender;
     public String country;
 
+
     // (Required)
     public User() {}
 

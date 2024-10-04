@@ -4,11 +4,13 @@ import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -23,7 +25,6 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
 import java.util.Calendar;
-import java.util.Map;
 import java.util.TimeZone;
 
 public class MainActivity extends AppCompatActivity {
@@ -32,6 +33,7 @@ public class MainActivity extends AppCompatActivity {
     FirebaseAuth auth;
     FirebaseUser user;
     TextView textView;
+    TextView pointsView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,6 +50,7 @@ public class MainActivity extends AppCompatActivity {
         user = auth.getCurrentUser();
         buttonLogout = findViewById(R.id.logout);
         textView = findViewById(R.id.user);
+        pointsView = findViewById(R.id.daily_points); // Initiera pointsView
         Button buttonActivity = findViewById(R.id.activitys);
 
         if(user == null){
@@ -75,6 +78,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        getDailyPoints(); // Anropa getDailyPoints efter att pointsView har initialiserats
     }
 
     private void loginView(){
@@ -87,7 +91,7 @@ public class MainActivity extends AppCompatActivity {
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (currentUser == null) {
             Log.d("Firebase", "No current user logged in");
-            return; // Avsluta metoden om ingen användare är inloggad
+            return;
         }
 
         Log.d("Firebase", "getDailyPoints method started");
@@ -100,21 +104,21 @@ public class MainActivity extends AppCompatActivity {
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 if (!snapshot.exists()) {
                     Log.d("Firebase", "No activities found for user");
-                    pointsView.setText("Total points today: 0"); // Visa 0 poäng om inga aktiviteter hittas
-                    return; // Avsluta metoden om inga aktiviteter hittas
+                    pointsView.setText("Total points today: 0");
+                    return;
                 }
 
                 int totalPoints = 0;
                 for (DataSnapshot activitySnapshot : snapshot.getChildren()) {
-                    Log.d("Firebase", "Activity snapshot: " + activitySnapshot.getKey()); // Logga varje aktivitetsnyckel
+                    Log.d("Firebase", "Activity snapshot: " + activitySnapshot.getKey());
 
                     UserActivity activity = activitySnapshot.getValue(UserActivity.class);
                     if (activity == null) {
                         Log.w("Firebase", "Failed to parse activity data");
-                        continue; // Hoppa över aktiviteten om den inte kan parsas
+                        continue;
                     }
 
-                    Log.d("Firebase", "Activity data: " + activity); // Logga aktivitetsdata
+                    Log.d("Firebase", "Activity data: " + activity);
 
                     long timestamp = activity.getTimestamp();
                     if (isToday(timestamp)) {
@@ -129,19 +133,10 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
                 Log.e("Firebase", "Error reading activities", error.toException());
-                pointsView.setText("Error loading points"); // Visa ett felmeddelande om det uppstår ett fel
+                pointsView.setText("Error loading points");
             }
         });
     }
-    /*private char getUserName() {
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        if (user == null) {
-            return;
-        }
-        else {
-            return user;
-        }
-    }*/
 
     private boolean isToday(long timestamp) {
         TimeZone timeZone = TimeZone.getDefault();

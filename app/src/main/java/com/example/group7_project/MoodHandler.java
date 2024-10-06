@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -42,7 +41,7 @@ public class MoodHandler extends AppCompatActivity {
     ImageView happy, energetic, satisfied, relaxed, neutral, worried, frustrated, tired, sad;
     Button read;
     ImageView back;
-    TextView messageTextView ;
+
 
     @Override
     public void onStart(){
@@ -78,7 +77,6 @@ public class MoodHandler extends AppCompatActivity {
             }
         });
 
-        // BUTTON TO TEST READING MOOD FROM DATABASE
         read = findViewById(R.id.register);
         read.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -87,8 +85,6 @@ public class MoodHandler extends AppCompatActivity {
                     @Override
                     public void onDataRetrieved(int mood) {
                         Toast.makeText(MoodHandler.this, "Retrieved mood: " + mood, Toast.LENGTH_SHORT).show();
-
-
                     }
                     @Override
                     public void onError(String errorMessage) {
@@ -160,6 +156,15 @@ public class MoodHandler extends AppCompatActivity {
                 });
     }
 
+    public long getTimestampForDate(int year, int month, int day, boolean endOfDay) {
+        Calendar date = Calendar.getInstance();
+        date.set(Calendar.YEAR, year);
+        date.set(Calendar.MONTH, month - 1);
+        date.set(Calendar.DAY_OF_MONTH, day);
+        long time = date.getTimeInMillis();
+        return endOfDay ? getEndOfDay(time) : getStartOfDay(time);
+    }
+
     private long getStartOfDay(long timestamp){
         Calendar day = Calendar.getInstance();
         day.setTimeInMillis(timestamp);
@@ -187,15 +192,11 @@ public class MoodHandler extends AppCompatActivity {
                 public void onDataExists(boolean enteredToday) {
                     if (!enteredToday) {
                         String uID = currentUser.getUid();
-                        messageTextView = findViewById(R.id.message_text_view);
                         long timestamp = System.currentTimeMillis();
                         DatabaseReference databaseRef = database.getReference("moods/" + uID + "/" + timestamp + "/mood");
                         databaseRef.setValue(mood).addOnCompleteListener(task -> {
                             if (task.isSuccessful()) {
                                 Toast.makeText(MoodHandler.this, "Mood saved successfully", Toast.LENGTH_SHORT).show();
-                                messageTextView.setVisibility(View.VISIBLE);  // Make sure it's visible
-                                messageTextView.setText(R.string.mood_saved);
-
                             } else {
                                 Toast.makeText(MoodHandler.this, "Failed to save mood", Toast.LENGTH_SHORT).show();
                             }
@@ -232,8 +233,7 @@ public class MoodHandler extends AppCompatActivity {
     }
 
 
-    // Modify this line to specify ImageView
-    private void createListeners(ImageView happy, ImageView energetic, ImageView satisfied, ImageView relaxed, ImageView neutral, ImageView worried, ImageView frustrated, ImageView tired, ImageView sad) {
+    private void createListeners(ImageView happy, ImageView energetic, ImageView satisfied, ImageView relaxed, ImageView neutral, ImageView worried, ImageView frustrated, ImageView tired, ImageView sad){
         happy.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -289,8 +289,6 @@ public class MoodHandler extends AppCompatActivity {
             }
         });
     }
-
-
 
     public boolean userExists(){
         return currentUser != null;

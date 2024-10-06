@@ -45,4 +45,9 @@
     <string name="back">Back</string>
     <string name="read_mood">Read mood</string>
 
+    <string name="mood_saved">"Mood saved!</string>
+    <string name="retrieved_mood">Retrieved mood: %1$d</string>
+
+
+
 </resources>

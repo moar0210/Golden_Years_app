@@ -26,10 +26,10 @@
         android:layout_marginTop="20dp"
         android:text="GET STARTED"
         android:backgroundTint="#FFFFFF"
-    android:textColor="#000000"
-    android:paddingLeft="70dp"
-    android:paddingRight="70dp"
-    android:stateListAnimator="@null" />
+        android:textColor="#000000"
+        android:paddingLeft="70dp"
+        android:paddingRight="70dp"
+        android:stateListAnimator="@null" />
 
 
     <!-- LinearLayout for navigation bar -->

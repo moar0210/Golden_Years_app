@@ -4,10 +4,14 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
@@ -16,9 +20,7 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Date;
 
 public class MoodHandler extends AppCompatActivity {
 
@@ -32,38 +34,42 @@ public class MoodHandler extends AppCompatActivity {
     private static final int TIRED      = -3;
     private static final int SAD        = -4;
 
+    long today = 0;
     FirebaseAuth mAuth;
     FirebaseUser currentUser;
     FirebaseDatabase database;
     DatabaseReference databaseRef;
-    Button happy, energetic, satisfied, relaxed, neutral, worried, frustrated, tired, sad;
-    Button back, read;
+    ImageView happy, energetic, satisfied, relaxed, neutral, worried, frustrated, tired, sad;
+    Button read;
+    ImageView back;
+    TextView messageTextView ;
 
     @Override
     public void onStart(){
         super.onStart();
         currentUser = mAuth.getCurrentUser();
         database = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
+        today = System.currentTimeMillis();
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.window_mood);
+        setContentView(R.layout.moodhandler);
         mAuth = FirebaseAuth.getInstance();
 
-        happy       = findViewById(R.id.button_happy);
-        energetic   = findViewById(R.id.button_energetic);
-        satisfied   = findViewById(R.id.button_satisfied);
-        relaxed     = findViewById(R.id.button_relaxed);
-        neutral     = findViewById(R.id.button_neutral);
-        worried     = findViewById(R.id.button_worried);
-        frustrated  = findViewById(R.id.button_frustrated);
-        tired       = findViewById(R.id.button_tired);
-        sad         = findViewById(R.id.button_sad);
+        happy       = findViewById(R.id.mood_happy);
+        energetic   = findViewById(R.id.mood_energetic);
+        satisfied   = findViewById(R.id.mood_satisfied);
+        relaxed     = findViewById(R.id.mood_relaxed);
+        neutral     = findViewById(R.id.mood_neutral);
+        worried     = findViewById(R.id.mood_worried);
+        frustrated  = findViewById(R.id.mood_frustrated);
+        tired       = findViewById(R.id.mood_tired);
+        sad         = findViewById(R.id.mood_sad);
         createListeners(happy, energetic, satisfied, relaxed, neutral, worried, frustrated, tired, sad);
 
-        back = findViewById(R.id.back_button);
+        back = findViewById(R.id.back_button_mood);
         back.setOnClickListener(new View.OnClickListener() {
 
             @Override
@@ -72,52 +78,140 @@ public class MoodHandler extends AppCompatActivity {
             }
         });
 
-        // BUTTON TO TEST READING
-        read = findViewById(R.id.read_mood);
+        // BUTTON TO TEST READING MOOD FROM DATABASE
+        read = findViewById(R.id.register);
         read.setOnClickListener(new View.OnClickListener() {
-
             @Override
             public void onClick(View view) {
-                getMood(getDate());
+                getMoodForDay(today, new IDataCallBack() {
+                    @Override
+                    public void onDataRetrieved(int mood) {
+                        Toast.makeText(MoodHandler.this, "Retrieved mood: " + mood, Toast.LENGTH_SHORT).show();
+
+
+                    }
+                    @Override
+                    public void onError(String errorMessage) {
+                        Toast.makeText(MoodHandler.this, errorMessage, Toast.LENGTH_SHORT).show();
+                    }
+                    @Override
+                    public void onDataExists(boolean exists){}
+                });
             }
         });
     }
 
-    public String getDate(){
-        Date date = Calendar.getInstance().getTime();
-        SimpleDateFormat formatter = new SimpleDateFormat("dd-MM-yy");
-        String formattedDate = formatter.format(date);
-        return formattedDate;
-    }
-
-    public void getMood(String date) {
-        if (currentUser == null) {
-            Toast.makeText(MoodHandler.this, "User not authenticated.", Toast.LENGTH_SHORT).show();
+    public void getMoodForDay(long timestamp, IDataCallBack callBack){
+        if(!userExists()){
+            callBack.onError("User does not exist.");
             return;
         }
 
         String uID = currentUser.getUid();
-        databaseRef = database.getReference("moods/" + uID + "/" + date + "/mood");
-
-        databaseRef.addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(DataSnapshot dataSnapshot) {
-                if (dataSnapshot.exists()) {
-                    Integer mood = dataSnapshot.getValue(Integer.class);
-                    if (mood != null) {
-                        Toast.makeText(MoodHandler.this, "Retrieved mood: " + mood, Toast.LENGTH_SHORT).show();
-                    } else {
-                        Toast.makeText(MoodHandler.this, "Mood not found.", Toast.LENGTH_SHORT).show();
+        long startOfDay = getStartOfDay(timestamp);
+        long endOfDay   = getEndOfDay(timestamp);
+        databaseRef = database.getReference("moods/" + uID);
+        databaseRef.orderByKey().startAt(String.valueOf(startOfDay)).endAt(String.valueOf(endOfDay))
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        if(snapshot.exists()){
+                            for(DataSnapshot s : snapshot.getChildren()){
+                                Integer mood = s.child("mood").getValue(Integer.class);
+                                if(mood != null)    callBack.onDataRetrieved(mood);
+                                else                callBack.onError("Can't retrieve mood.");
+                            }
+                        } else {
+                            callBack.onError("No mood registered today.");
+                        }
                     }
-                } else {
-                    Toast.makeText(MoodHandler.this, "No mood entry for this date.", Toast.LENGTH_SHORT).show();
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        callBack.onError(error.getMessage());
+                    }
+                });
+    }
+
+    private void moodEnteredToday(IDataCallBack callback) {
+        if (!userExists()) {
+            callback.onDataExists(false);
+            return;
+        }
+
+        String uID = currentUser.getUid();
+        long startOfDay = getStartOfDay(today);
+        long endOfDay = getEndOfDay(today);
+
+        DatabaseReference databaseRef = database.getReference("moods/" + uID);
+        databaseRef.orderByKey().startAt(String.valueOf(startOfDay)).endAt(String.valueOf(endOfDay))
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(DataSnapshot snapshot) {
+                        if (snapshot.exists()) {
+                            callback.onDataExists(true);
+                        } else {
+                            callback.onDataExists(false);
+                        }
+                    }
+                    @Override
+                    public void onCancelled(DatabaseError databaseError) {
+                        callback.onError(databaseError.getMessage());
+                    }
+                });
+    }
+
+    private long getStartOfDay(long timestamp){
+        Calendar day = Calendar.getInstance();
+        day.setTimeInMillis(timestamp);
+        day.set(Calendar.HOUR_OF_DAY, 0);
+        day.set(Calendar.MINUTE, 0);
+        day.set(Calendar.SECOND, 0);
+        day.set(Calendar.MILLISECOND, 0);
+        return day.getTimeInMillis();
+    }
+
+    private long getEndOfDay(long timestamp){
+        Calendar day = Calendar.getInstance();
+        day.setTimeInMillis(timestamp);
+        day.set(Calendar.HOUR_OF_DAY, 23);
+        day.set(Calendar.MINUTE, 59);
+        day.set(Calendar.SECOND, 59);
+        day.set(Calendar.MILLISECOND, 999);
+        return day.getTimeInMillis();
+    }
+
+    private void writeMood(int mood) {
+        if (userExists()) {
+            moodEnteredToday(new IDataCallBack() {
+                @Override
+                public void onDataExists(boolean enteredToday) {
+                    if (!enteredToday) {
+                        String uID = currentUser.getUid();
+                        messageTextView = findViewById(R.id.message_text_view);
+                        long timestamp = System.currentTimeMillis();
+                        DatabaseReference databaseRef = database.getReference("moods/" + uID + "/" + timestamp + "/mood");
+                        databaseRef.setValue(mood).addOnCompleteListener(task -> {
+                            if (task.isSuccessful()) {
+                                Toast.makeText(MoodHandler.this, "Mood saved successfully", Toast.LENGTH_SHORT).show();
+                                messageTextView.setVisibility(View.VISIBLE);  // Make sure it's visible
+                                messageTextView.setText(R.string.mood_saved);
+
+                            } else {
+                                Toast.makeText(MoodHandler.this, "Failed to save mood", Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    } else {
+                        Toast.makeText(MoodHandler.this, "Mood already registered today", Toast.LENGTH_SHORT).show();
+                    }
                 }
-            }
-            @Override
-            public void onCancelled(DatabaseError databaseError) {
-                Toast.makeText(MoodHandler.this, "Database error: " + databaseError.getMessage(), Toast.LENGTH_SHORT).show();
-            }
-        });
+                @Override
+                public void onError(String errorMessage) {
+                    Toast.makeText(MoodHandler.this, errorMessage, Toast.LENGTH_SHORT).show();
+                }
+                @Override
+                public void onDataRetrieved(int data){}
+            });
+        }
     }
 
     private void handleMood(int mood){
@@ -137,22 +231,9 @@ public class MoodHandler extends AppCompatActivity {
         writeMood(mood);
     }
 
-    private void writeMood(int mood){
-        if(currentUser != null){
-            String uID = currentUser.getUid();
-            String date = getDate();
-            databaseRef = database.getReference("moods/" + uID + "/" + date + "/mood");
-            databaseRef.setValue(mood).addOnCompleteListener(task -> {
-                if (task.isSuccessful()) {
-                    Toast.makeText(MoodHandler.this, "Mood saved successfully", Toast.LENGTH_SHORT).show();
-                } else {
-                    Toast.makeText(MoodHandler.this, "Failed to save mood", Toast.LENGTH_SHORT).show();
-                }
-            });
-        }
-    }
 
-    private void createListeners(Button happy, Button energetic, Button satisfied, Button relaxed, Button neutral, Button worried, Button frustrated, Button tired, Button sad){
+    // Modify this line to specify ImageView
+    private void createListeners(ImageView happy, ImageView energetic, ImageView satisfied, ImageView relaxed, ImageView neutral, ImageView worried, ImageView frustrated, ImageView tired, ImageView sad) {
         happy.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -207,6 +288,12 @@ public class MoodHandler extends AppCompatActivity {
                 handleMood(SAD);
             }
         });
+    }
+
+
+
+    public boolean userExists(){
+        return currentUser != null;
     }
 
     private void mainView(){

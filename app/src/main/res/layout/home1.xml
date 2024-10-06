@@ -18,10 +18,20 @@
             android:id="@+id/hello_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Hello, [Username]"
+            android:text="Hello,"
             android:textSize="24sp"
             android:textStyle="bold"
             android:textColor="#333333" />
+        <TextView
+            android:id="@+id/username_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Username"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:textColor="#333333"
+            android:layout_toRightOf="@id/hello_text"
+            android:layout_marginStart="8dp" />
 
         <TextView
             android:id="@+id/date_text"
@@ -54,120 +64,42 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="16dp">
+
+
+            <!-- Goals Section -->
             <LinearLayout
                 android:id="@+id/mood_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
                 android:layout_marginTop="16dp"
-                android:gravity="center">
+                android:gravity="center"
+                android:orientation="vertical"
+                android:visibility="gone">
 
                 <TextView
                     android:id="@+id/mood_question"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="How is your mood today?"
-                    android:layout_marginTop="16dp"
                     android:layout_gravity="center"
-                    android:textSize="18sp"
-                    android:textColor="#333333" />
+                    android:layout_marginTop="16dp"
+                    android:text="How are you feeling right now?"
+                    android:textColor="#333333"
+                    android:textSize="18sp" />
 
-                <LinearLayout
-                    android:id="@+id/mood_section"
-                    android:layout_width="match_parent"
+                <Button
+                    android:id="@+id/register_mood_button"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center"
-                    android:layout_marginTop="8dp">
-
-                    <ImageView
-                        android:id="@+id/mood_happy"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_margin="8dp"
-                        android:src="@drawable/happy"
-                        android:tooltipText="Happy" />
-
-                    <ImageView
-                        android:id="@+id/mood_energetic"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_margin="8dp"
-                        android:src="@drawable/energetic"
-                        android:tooltipText="Energetic" />
-
-                    <ImageView
-                        android:id="@+id/mood_satisfied"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_margin="8dp"
-                        android:src="@drawable/satisfied"
-                        android:tooltipText="Satisfied" />
-
-                    <ImageView
-                        android:id="@+id/mood_relaxed"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_margin="8dp"
-                        android:src="@drawable/relaxed"
-                        android:tooltipText="Relaxed" />
-
-                    <ImageView
-                        android:id="@+id/mood_neutral"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_margin="8dp"
-                        android:src="@drawable/neutral"
-                        android:tooltipText="Neutral" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/mood_section_2"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center"
-                    android:layout_marginTop="8dp">
-
-                    <ImageView
-                        android:id="@+id/mood_worried"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_margin="8dp"
-                        android:src="@drawable/worried"
-                        android:tooltipText="Worried" />
-
-                    <ImageView
-                        android:id="@+id/mood_frustrated"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_margin="8dp"
-                        android:src="@drawable/frustrated"
-                        android:tooltipText="Frustrated" />
-
-                    <ImageView
-                        android:id="@+id/mood_tired"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_margin="8dp"
-                        android:src="@drawable/tired"
-                        android:tooltipText="Tired" />
-
-                    <ImageView
-                        android:id="@+id/mood_sad"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_margin="8dp"
-                        android:src="@drawable/sad"
-                        android:tooltipText="Sad" />
-                </LinearLayout>
-
-
+                    android:layout_centerHorizontal="true"
+                    android:layout_marginTop="20dp"
+                    android:backgroundTint="#FFFFFF"
+                    android:paddingLeft="70dp"
+                    android:paddingRight="70dp"
+                    android:stateListAnimator="@null"
+                    android:text="Register your mood now."
+                    android:textColor="#000000" />
             </LinearLayout>
 
-
-
-            <!-- Goals Section -->
             <TextView
                 android:id="@+id/goals_text"
                 android:layout_width="match_parent"

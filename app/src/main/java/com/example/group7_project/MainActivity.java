@@ -11,35 +11,46 @@ import androidx.core.view.WindowInsetsCompat;
 
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+
 public class MainActivity extends AppCompatActivity {
 
-    Button buttonLogout;
+    static final int MOOD_TIMER = 17;
+
+    ImageView buttonLogout;
     FirebaseAuth auth;
     FirebaseUser user;
     TextView textView;
+    Button r_mood_button;
+    LinearLayout mood_container;
+    ImageView buttonActivity;
 
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        setContentView(R.layout.home1);
 
+        // Initialize Firebase and UI elements
         auth = FirebaseAuth.getInstance();
         user = auth.getCurrentUser();
-        buttonLogout = findViewById(R.id.logout);
-        textView = findViewById(R.id.user);
-        Button buttonActivity = findViewById(R.id.activitys);
+        buttonLogout = findViewById(R.id.nav_settings);
+        textView = findViewById(R.id.username_text);
+        buttonActivity = findViewById(R.id.nav_goals);
+        mood_container = findViewById(R.id.mood_container);
+        TextView dateTextView = findViewById(R.id.date_text); // Find date_text TextView by ID
+        String currentDate = new SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault()).format(new Date()); // Format the current date
+        dateTextView.setText(currentDate); // Set the formatted date in date_text TextView
 
         if(user == null){
             loginView();
@@ -65,6 +76,26 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        r_mood_button = findViewById(R.id.register_mood_button);
+        Calendar calendar = Calendar.getInstance();
+        int currentHour = calendar.get(Calendar.HOUR_OF_DAY);
+
+        if (currentHour >= MOOD_TIMER) {
+            mood_container.setVisibility(View.VISIBLE);
+        } else {
+            mood_container.setVisibility(View.GONE);
+        }
+
+
+        r_mood_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent intent = new Intent(getApplicationContext(), MoodHandler.class);
+
+                startActivity(intent);
+                finish();
+            }
+        });
     }
 
     private void loginView(){

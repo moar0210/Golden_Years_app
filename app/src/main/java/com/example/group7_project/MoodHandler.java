@@ -18,7 +18,9 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
 
 public class MoodHandler extends AppCompatActivity {
 
@@ -163,6 +165,12 @@ public class MoodHandler extends AppCompatActivity {
         return endOfDay ? getEndOfDay(time) : getStartOfDay(time);
     }
 
+    public String getDateFromTimestamp(long timestamp) {
+        SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy");
+        Date date = new Date(timestamp);
+        return sdf.format(date);
+    }
+
     private long getStartOfDay(long timestamp){
         Calendar day = Calendar.getInstance();
         day.setTimeInMillis(timestamp);
@@ -230,8 +238,6 @@ public class MoodHandler extends AppCompatActivity {
         writeMood(mood);
     }
 
-
-    // LISTENER FOR MOOD BUTTONS, handleMood() handles the rest of the functionality to save the data
     private void createListeners(Button happy, Button energetic, Button satisfied, Button relaxed, Button neutral, Button worried, Button frustrated, Button tired, Button sad){
         happy.setOnClickListener(new View.OnClickListener() {
             @Override

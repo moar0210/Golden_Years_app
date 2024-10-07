@@ -22,7 +22,8 @@ public class MainActivity extends AppCompatActivity {
     FirebaseAuth auth;
     FirebaseUser user;
     TextView textView;
-
+    Button viewScheduleButton;
+    boolean isScheduleFragmentVisible = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,11 +41,11 @@ public class MainActivity extends AppCompatActivity {
         buttonLogout = findViewById(R.id.logout);
         textView = findViewById(R.id.user);
         Button buttonActivity = findViewById(R.id.activitys);
+        viewScheduleButton = findViewById(R.id.btn_view_schedule);
 
-        if(user == null){
+        if (user == null) {
             loginView();
-        }
-        else{
+        } else {
             textView.setText(user.getEmail());
         }
 
@@ -65,9 +66,22 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        viewScheduleButton.setOnClickListener(v -> {
+            if (isScheduleFragmentVisible) {
+                getSupportFragmentManager().popBackStack();
+                viewScheduleButton.setText("View Schedule");
+            } else {
+                getSupportFragmentManager().beginTransaction()
+                        .replace(R.id.fragment_container, new ScheduleFragment())
+                        .addToBackStack(null)
+                        .commit();
+                viewScheduleButton.setText("Hide Schedule");
+            }
+            isScheduleFragmentVisible = !isScheduleFragmentVisible;
+        });
     }
 
-    private void loginView(){
+    private void loginView() {
         Intent intent = new Intent(getApplicationContext(), LoginActivity.class);
         startActivity(intent);
         finish();

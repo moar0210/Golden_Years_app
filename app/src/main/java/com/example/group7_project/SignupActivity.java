@@ -77,10 +77,10 @@ public class SignupActivity extends AppCompatActivity {
         editTextPhoneNum    = findViewById(R.id.phone_num);
         //editTextCountry     = findViewById(R.id.country);
         buttonSignup        = findViewById(R.id.button_signup);
-        radioGroupGender    = findViewById(R.id.radio_roup_gender);
+        radioGroupGender    = findViewById(R.id.radio_group_gender);
         editTextBirthDate   = findViewById(R.id.birth_date);
         calendar            = Calendar.getInstance();
-        AutoCompleteTextView editTextCountry = findViewById(R.id.country);
+        AutoCompleteTextView editTextCountry = findViewById(R.id.country_autocomplete);
         // Add this list of countries
         String[] countries = {"Sweden", "Norway", "Denmark", "Finland", "Iceland", "Germany", "France", "Italy", "USA"};
 

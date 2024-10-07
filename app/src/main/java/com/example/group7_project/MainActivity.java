@@ -56,7 +56,7 @@ public class MainActivity extends AppCompatActivity {
             loginView();
         }
         else{
-            textView.setText(user.getEmail());
+            textView.setText(user.getDisplayName());
         }
 
         buttonLogout.setOnClickListener(new View.OnClickListener() {

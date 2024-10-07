@@ -31,6 +31,7 @@ import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.UserProfileChangeRequest;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
@@ -101,7 +102,6 @@ public class SignupActivity extends AppCompatActivity {
             }
         });
 
-
         editTextBirthDate.setOnClickListener(v -> {
             new DatePickerDialog(
                     SignupActivity.this,
@@ -166,39 +166,52 @@ public class SignupActivity extends AppCompatActivity {
     }
 
     private void createUser(String name, String email, String password, String phoneNum, String birthDate, String gender, String country){
-
-
-
         Log.d("EmailValidation", "Email to be registered: " + email);
-        mAuth.createUserWithEmailAndPassword(email, password)
-                .addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
-                    @Override
-                    public void onComplete(@NonNull Task<AuthResult> task) {
-                        if (task.isSuccessful()) {
-                            FirebaseUser currentUser = task.getResult().getUser();
-                            if (currentUser != null) {
-                                User user = new User(name, email, password, phoneNum, birthDate, gender, country);
-                                writeUserToDatabase(currentUser, user);
-                            }
-                        } else {
-                            Exception exception = task.getException();
-                            handleErrors(exception);
-                        }
+        mAuth.createUserWithEmailAndPassword(email, password).addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
+            @Override
+            public void onComplete(@NonNull Task<AuthResult> task) {
+                if (task.isSuccessful()) {
+                    FirebaseUser currentUser = task.getResult().getUser();
+                    if (currentUser != null) {
+                        User user = new User(name, email, password, phoneNum, birthDate, gender, country);
+                        writeUserToDatabase(currentUser, user);
                     }
-                });
+                } else {
+                    Exception exception = task.getException();
+                    handleErrors(exception);
+                }
+            }
+        });
     }
 
-    private void writeUserToDatabase(FirebaseUser currentUser, User user){
+    private void writeUserToDatabase(FirebaseUser currentUser, User user) {
         usersRef = database.getReference("users");
-        usersRef.child(currentUser.getUid()).setValue(user)
-                .addOnCompleteListener(task -> {
-                    if (task.isSuccessful()){
-                        Log.d("Firebase", "User created and data was saved successfully.");
-                        Intent intent = new Intent(SignupActivity.this, MainActivity.class);
-                        startActivity(intent);
-                        finish();
+
+        // Uppdatera användarprofilen i Authentication
+        UserProfileChangeRequest profileUpdates = new UserProfileChangeRequest.Builder()
+                .setDisplayName(user.getName()) // Hämta namnet från User-objektet
+                .build();
+
+        currentUser.updateProfile(profileUpdates)
+                .addOnCompleteListener(profileTask -> {
+                    if (profileTask.isSuccessful()) {
+                        Log.d("Firebase", "User profile updated.");
+
+                        // Skriv användardata till databasen efter att profilen har uppdaterats
+                        usersRef.child(currentUser.getUid()).setValue(user)
+                                .addOnCompleteListener(task -> {
+                                    if (task.isSuccessful()) {
+                                        Log.d("Firebase", "User created and data was saved successfully.");
+                                        Intent intent = new Intent(SignupActivity.this, MainActivity.class);
+                                        startActivity(intent);
+                                        finish();
+                                    } else {
+                                        Log.d("Firebase", "Error saving user data.", task.getException());
+                                    }
+                                });
                     } else {
-                        Log.d("Firebase", "Error saving user data.", task.getException());
+                        Log.w("Firebase", "Failed to update user profile.", profileTask.getException());
+                        // Hantera eventuellt felet här, t.ex. genom att visa ett felmeddelande
                     }
                 });
     }

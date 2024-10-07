@@ -369,7 +369,7 @@
                         android:layout_marginTop="12dp" />
                 </LinearLayout>
 
-                <!-- Music -->
+
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -378,17 +378,17 @@
                     android:gravity="center">
 
                     <ImageView
-                        android:id="@+id/your_own_activity"
+                        android:id="@+id/walking_with_tracker"
                         android:layout_width="150dp"
                         android:layout_height="150dp"
-                        android:src="@drawable/your_own_activity"
+                        android:src="@drawable/walking_image"
                         android:layout_gravity="center" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center"
-                        android:text="Your own activity"
+                        android:text="Walking with Tracker"
                         android:textColor="#000000"
                         android:textSize="18sp"
                         android:layout_marginTop="12dp" />

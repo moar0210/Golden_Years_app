@@ -19,15 +19,15 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Hello,"
+            android:textColor="#333333"
             android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="#333333" />
+            android:textStyle="bold" />
         <TextView
             android:id="@+id/username_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Username"
-            android:textSize="10sp"
+            android:textSize="24sp"
             android:textStyle="bold"
             android:textColor="#333333"
             android:layout_toRightOf="@id/hello_text"

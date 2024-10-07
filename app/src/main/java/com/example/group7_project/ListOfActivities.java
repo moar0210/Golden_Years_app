@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class ListOfActivities extends AppCompatActivity {
 
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -15,6 +16,7 @@ public class ListOfActivities extends AppCompatActivity {
 
         // Find the ImageView for the back button
         ImageView backButton = findViewById(R.id.back_button_for_activity);
+
 
         // Set an OnClickListener for the back button
         backButton.setOnClickListener(new View.OnClickListener() {
@@ -25,5 +27,6 @@ public class ListOfActivities extends AppCompatActivity {
                 finish();
             }
         });
+
     }
 }

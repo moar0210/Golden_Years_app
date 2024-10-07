@@ -1,6 +1,7 @@
 package com.example.group7_project;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -33,6 +34,8 @@ public class ScheduleFragment extends Fragment {
     private Button btnPreviousWeek, btnNextWeek;
 
     private LinearLayout layoutMonday, layoutTuesday, layoutWednesday, layoutThursday, layoutFriday, layoutSaturday, layoutSunday;
+
+    private static final String TAG = "ScheduleFragment";
 
     @Nullable
     @Override
@@ -96,8 +99,8 @@ public class ScheduleFragment extends Fragment {
                 for (DataSnapshot activitySnapshot : dataSnapshot.getChildren()) {
                     for (DataSnapshot nestedActivitySnapshot : activitySnapshot.getChildren()) {
                         Activity activity = nestedActivitySnapshot.getValue(Activity.class);
-                        if (activity != null && isActivityInCurrentWeek(activity)) {
-                            addActivityToDay(activity);
+                        if (activity != null) {
+                            handleActivityRepetitions(activity);
                         }
                     }
                 }
@@ -105,7 +108,7 @@ public class ScheduleFragment extends Fragment {
 
             @Override
             public void onCancelled(@NonNull DatabaseError databaseError) {
-                // Handle potential errors here
+                Log.e(TAG, "Failed to load activities: " + databaseError.getMessage());
             }
         });
     }
@@ -129,13 +132,42 @@ public class ScheduleFragment extends Fragment {
         }
     }
 
-
-    private void addActivityToDay(Activity activity) {
+    private void handleActivityRepetitions(Activity activity) {
         Calendar activityCalendar = Calendar.getInstance();
         activityCalendar.setTimeInMillis(activity.getTimestamp());
 
-        int dayOfWeek = activityCalendar.get(Calendar.DAY_OF_WEEK);
+        String repetition = activity.getRepetition() != null ? activity.getRepetition().toLowerCase() : "none"; // Get the repetition using the getter method
 
+        Calendar startOfWeek = (Calendar) currentWeekCalendar.clone();
+        startOfWeek.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+
+        Calendar endOfWeek = (Calendar) startOfWeek.clone();
+        endOfWeek.add(Calendar.DAY_OF_WEEK, 6);
+
+        switch (repetition) {
+            case "daily":
+                for (Calendar day = (Calendar) startOfWeek.clone(); !day.after(endOfWeek); day.add(Calendar.DAY_OF_MONTH, 1)) {
+                    addActivityToDay(activity, day.get(Calendar.DAY_OF_WEEK));
+                }
+                break;
+
+            case "every other day":
+                for (Calendar day = (Calendar) activityCalendar.clone(); !day.after(endOfWeek); day.add(Calendar.DAY_OF_MONTH, 2)) {
+                    if (!day.before(startOfWeek)) {
+                        addActivityToDay(activity, day.get(Calendar.DAY_OF_WEEK));
+                    }
+                }
+                break;
+
+            default:
+                if (isActivityInCurrentWeek(activity)) {
+                    addActivityToDay(activity, activityCalendar.get(Calendar.DAY_OF_WEEK));
+                }
+                break;
+        }
+    }
+
+    private void addActivityToDay(Activity activity, int dayOfWeek) {
         // Create a TextView for the activity
         TextView activityView = new TextView(getContext());
         activityView.setText("• " + activity.getName());
@@ -173,7 +205,6 @@ public class ScheduleFragment extends Fragment {
             dayLayout.addView(activityView);
         }
     }
-
 
     private boolean isActivityInCurrentWeek(Activity activity) {
         long activityTimestamp = activity.getTimestamp();

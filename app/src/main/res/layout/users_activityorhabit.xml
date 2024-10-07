@@ -4,6 +4,14 @@
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="#E0F7F7">
+    <ImageView
+        android:id="@+id/back_button_"
+        android:layout_width="36dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start"
+        android:layout_marginStart="0dp"
+        android:layout_marginTop="-50dp"
+        android:src="@drawable/arrowleft" />
 
     <TextView
         android:id="@+id/start_new_habit_text"

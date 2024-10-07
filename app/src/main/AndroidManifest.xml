@@ -25,6 +25,11 @@
             android:exported="true"
             />
 
+        <activity android:name=".UserActivityHabbit" />
+        <activity android:name=".ListOfActivities" />
+
+
+
         <activity
             android:name=".SignupActivity"
             android:theme="@style/Theme.Material3.Light.NoActionBar"

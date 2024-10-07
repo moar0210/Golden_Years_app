@@ -70,11 +70,13 @@ public class MainActivity extends AppCompatActivity {
         buttonActivity.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent intent = new Intent(getApplicationContext(), ActivityPage.class);
+                Intent intent = new Intent(getApplicationContext(), UserActivityHabbit.class);
                 startActivity(intent);
                 finish();
             }
         });
+
+
 
         r_mood_button = findViewById(R.id.register_mood_button);
         Calendar calendar = Calendar.getInstance();

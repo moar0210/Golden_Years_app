@@ -21,7 +21,7 @@ public class UserActivityHabbit extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.users_activityorhabit);
 
-        // Initialize Firebase Auth
+
         auth = FirebaseAuth.getInstance();
         user = auth.getCurrentUser();
 
@@ -29,23 +29,22 @@ public class UserActivityHabbit extends AppCompatActivity {
         ImageView nav_insights = findViewById(R.id.nav_home);
         ImageView buttonLogout = findViewById(R.id.nav_settings);
 
-        // Check if the user is signed in (non-null)
+
         if (user == null) {
-            loginView(); // Redirect to login screen if user is not authenticated
+            loginView();
         }
 
-        // Get Started button click handler
+
         getStartedButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                // Start ListOfActivities when "GET STARTED" button is clicked
+
                 Intent intent = new Intent(UserActivityHabbit.this, ListOfActivities.class);
                 startActivity(intent);
-                finish(); // Optional: Close the current activity
+                finish();
             }
         });
 
-        // Navigation to home (MainActivity) when nav_home is clicked
         nav_insights.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -55,20 +54,19 @@ public class UserActivityHabbit extends AppCompatActivity {
             }
         });
 
-        // Logout button click handler
+
         buttonLogout.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 FirebaseAuth.getInstance().signOut();
-                loginView(); // Call loginView to go to the login screen after logging out
+                loginView();
             }
         });
     }
 
-    // Define loginView method to redirect to the login screen
     private void loginView() {
         Intent intent = new Intent(getApplicationContext(), LoginActivity.class);
         startActivity(intent);
-        finish(); // Optional: Close current activity
+        finish();
     }
 }

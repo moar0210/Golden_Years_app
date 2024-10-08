@@ -10,7 +10,7 @@ public class User {
     public String country;
 
 
-    // (Required)
+
     public User() {}
 
     public User(String name, String email, String password, String phoneNum, String birthDate, String gender, String country) {

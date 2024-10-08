@@ -37,7 +37,6 @@ public class UserActivity {
         return getName();
     }
 
-    // Getters and Setters
     public String getName() {
         return name;
     }

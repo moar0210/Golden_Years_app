@@ -15,6 +15,8 @@ import androidx.core.view.WindowInsetsCompat;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.RadioGroup;
@@ -73,11 +75,31 @@ public class SignupActivity extends AppCompatActivity {
         editTextPassword    = findViewById(R.id.password);
         editTextName        = findViewById(R.id.name);
         editTextPhoneNum    = findViewById(R.id.phone_num);
-        editTextCountry     = findViewById(R.id.country);
         buttonSignup        = findViewById(R.id.button_signup);
         radioGroupGender    = findViewById(R.id.radio_roup_gender);
         editTextBirthDate   = findViewById(R.id.birth_date);
         calendar            = Calendar.getInstance();
+        AutoCompleteTextView editTextCountry = findViewById(R.id.country);
+
+        String[] countries = {"Sweden", "Norway", "Denmark", "Finland", "Iceland", "Germany", "France", "Italy", "USA"};
+
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, countries);
+        editTextCountry.setAdapter(adapter);
+
+        editTextCountry.setThreshold(0);
+
+        if (editTextCountry.getText().toString().isEmpty()) {
+            editTextCountry.setText("Sweden", false);  // Set Sweden as default without triggering the dropdown
+        }
+
+        editTextCountry.setOnClickListener(v -> editTextCountry.showDropDown());
+
+        editTextCountry.setOnFocusChangeListener((v, hasFocus) -> {
+            if (hasFocus) {
+                editTextCountry.showDropDown();
+            }
+        });
 
         editTextBirthDate.setOnClickListener(v -> {
             new DatePickerDialog(
@@ -114,7 +136,7 @@ public class SignupActivity extends AppCompatActivity {
                 finish();
             }
         });
-        editTextCountry.setText("Sweden");
+
 
         buttonSignup.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -158,7 +180,12 @@ public class SignupActivity extends AppCompatActivity {
                             handleErrors(exception);
                         }
                     }
-                });
+                } else {
+                    Exception exception = task.getException();
+                    handleErrors(exception);
+                }
+            }
+        });
     }
 
     private void writeUserToDatabase(FirebaseUser currentUser, User user) {

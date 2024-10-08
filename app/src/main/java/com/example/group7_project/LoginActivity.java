@@ -1,10 +1,12 @@
 package com.example.group7_project;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -29,6 +31,10 @@ public class LoginActivity extends AppCompatActivity {
     Button buttonLogin;
     FirebaseAuth mAuth;
     FirebaseUser currentUser;
+    CheckBox rememberMeCheckBox;
+    SharedPreferences sharedPreferences;
+    SharedPreferences.Editor editor;
+
 
     @Override
     public void onStart() {
@@ -51,6 +57,8 @@ public class LoginActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        sharedPreferences = getSharedPreferences("LoginPrefs", MODE_PRIVATE);
+        editor = sharedPreferences.edit();
 
         editTextEmail = findViewById(R.id.email);
         editTextPassword = findViewById(R.id.password);
@@ -58,6 +66,14 @@ public class LoginActivity extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         textView = findViewById(R.id.signupNow);
         forgotPassword = findViewById(R.id.forgotPassword);
+        rememberMeCheckBox = findViewById(R.id.rememberMe);
+
+        boolean rememberMe = sharedPreferences.getBoolean("rememberMe", false);
+        if (rememberMe) {
+            String savedEmail = sharedPreferences.getString("email", "");
+            editTextEmail.setText(savedEmail);
+            rememberMeCheckBox.setChecked(true);
+        }
 
         textView.setOnClickListener(new View.OnClickListener() {
 
@@ -107,6 +123,16 @@ public class LoginActivity extends AppCompatActivity {
                     public void onComplete(@NonNull Task<AuthResult> task) {
                         if (task.isSuccessful()) {
                             Toast.makeText(LoginActivity.this, "User logged in.", Toast.LENGTH_SHORT).show();
+                            if (rememberMeCheckBox.isChecked()) {
+                                editor.putString("email", email);
+                                editor.putBoolean("rememberMe", true);
+                                editor.apply();
+                            } else {
+                                editor.remove("email");
+                                editor.putBoolean("rememberMe", false);
+                                editor.apply();
+                            }
+
                             Intent intent = new Intent(getApplicationContext(), MainActivity.class);
                             startActivity(intent);
                             finish();

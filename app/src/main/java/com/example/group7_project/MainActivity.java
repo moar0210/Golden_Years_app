@@ -41,16 +41,15 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.home1);
 
-        // Initialize Firebase and UI elements
         auth = FirebaseAuth.getInstance();
         user = auth.getCurrentUser();
         buttonLogout = findViewById(R.id.nav_settings);
         textView = findViewById(R.id.username_text);
         buttonActivity = findViewById(R.id.nav_goals);
         mood_container = findViewById(R.id.mood_container);
-        TextView dateTextView = findViewById(R.id.date_text); // Find date_text TextView by ID
-        String currentDate = new SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault()).format(new Date()); // Format the current date
-        dateTextView.setText(currentDate); // Set the formatted date in date_text TextView
+        TextView dateTextView = findViewById(R.id.date_text);
+        String currentDate = new SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault()).format(new Date());
+        dateTextView.setText(currentDate);
 
         if(user == null){
             loginView();

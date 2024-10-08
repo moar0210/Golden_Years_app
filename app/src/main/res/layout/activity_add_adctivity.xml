@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#E0F7F7"
+    android:padding="16dp">
+
+    <!-- Back Button -->
+    <ImageView
+        android:id="@+id/back_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:src="@drawable/arrowleft"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Selected Activity Section -->
+    <TextView
+        android:id="@+id/selected_activity_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_gravity="center_horizontal"
+        android:text="Selected activity: "
+        android:textSize="15sp"
+        android:background="#FFFFFF"
+        android:padding="16dp"
+        android:textColor="#333333"
+        android:elevation="4dp" />
+
+    <!-- When to Start Question -->
+    <TextView
+        android:id="@+id/start_question_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="40dp"
+        android:layout_gravity="center_horizontal"
+        android:text="When do you wanna start your activity?"
+        android:textSize="20sp"
+        android:textColor="#333333"
+        android:textStyle="bold" />
+
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:layout_width="325dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_gravity="center"
+        android:hint="@string/whentostart">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/birth_date"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:focusable="false" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Grid Layout for Radio Buttons -->
+    <GridLayout
+        android:id="@+id/frequency_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:alignmentMode="alignMargins"
+        android:layout_gravity="center"
+        android:columnCount="2"
+        android:gravity="center"
+        android:padding="16dp"
+        android:rowCount="2">
+
+        <!-- RadioButton 1 (Daily) -->
+        <RadioButton
+            android:id="@+id/daily_radio"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_row="0"
+            android:layout_column="0"
+            android:layout_gravity="center"
+            android:text="Daily"
+            android:textColor="#333333"
+            android:textSize="18sp"
+            android:gravity="center" />
+
+        <!-- RadioButton 2 (Weekly) -->
+        <RadioButton
+            android:id="@+id/weekly_radio"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_row="0"
+            android:layout_column="1"
+            android:layout_gravity="center"
+            android:checked="true"
+            android:gravity="center"
+            android:text="Weekly"
+            android:textColor="#333333"
+            android:textSize="18sp" />
+
+        <!-- RadioButton 3 (Biweekly) -->
+        <RadioButton
+            android:id="@+id/biweekly_radio"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_row="1"
+            android:layout_column="0"
+            android:layout_marginLeft="20dp"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:text="Biweekly"
+            android:textColor="#333333"
+            android:textSize="18sp" />
+
+        <!-- RadioButton 4 (Monthly) -->
+        <RadioButton
+            android:id="@+id/monthly_radio"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_row="1"
+            android:layout_column="1"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:text="Monthly"
+            android:textColor="#333333"
+            android:textSize="18sp" />
+    </GridLayout>
+
+    <!-- Add Activity Button -->
+    <Button
+        android:id="@+id/add_activity_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="40dp"
+        android:backgroundTint="#4285F4"
+        android:text="Add activity"
+        android:textColor="#FFFFFF"
+        android:textStyle="bold"
+        android:padding="12dp" />
+
+</LinearLayout>

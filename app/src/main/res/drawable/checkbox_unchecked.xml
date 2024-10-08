@@ -1,0 +1,7 @@
+<!-- res/drawable/checkbox_unchecked.xml -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@android:color/transparent" />
+    <stroke android:width="2dp" android:color="#00FF00" /> <!-- Adjust the stroke size -->
+    <corners android:radius="8dp" /> <!-- Adjust the corner radius -->
+    <size android:width="32dp" android:height="32dp" /> <!-- Smaller size -->
+</shape>

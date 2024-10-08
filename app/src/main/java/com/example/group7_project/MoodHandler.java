@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -18,9 +19,7 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Date;
 
 public class MoodHandler extends AppCompatActivity {
 
@@ -39,8 +38,10 @@ public class MoodHandler extends AppCompatActivity {
     FirebaseUser currentUser;
     FirebaseDatabase database;
     DatabaseReference databaseRef;
-    Button happy, energetic, satisfied, relaxed, neutral, worried, frustrated, tired, sad;
-    Button back, read;
+    ImageView happy, energetic, satisfied, relaxed, neutral, worried, frustrated, tired, sad;
+    Button read;
+    ImageView back;
+
 
     @Override
     public void onStart(){
@@ -53,21 +54,21 @@ public class MoodHandler extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.window_mood);
+        setContentView(R.layout.moodhandler);
         mAuth = FirebaseAuth.getInstance();
 
-        happy       = findViewById(R.id.button_happy);
-        energetic   = findViewById(R.id.button_energetic);
-        satisfied   = findViewById(R.id.button_satisfied);
-        relaxed     = findViewById(R.id.button_relaxed);
-        neutral     = findViewById(R.id.button_neutral);
-        worried     = findViewById(R.id.button_worried);
-        frustrated  = findViewById(R.id.button_frustrated);
-        tired       = findViewById(R.id.button_tired);
-        sad         = findViewById(R.id.button_sad);
+        happy       = findViewById(R.id.mood_happy);
+        energetic   = findViewById(R.id.mood_energetic);
+        satisfied   = findViewById(R.id.mood_satisfied);
+        relaxed     = findViewById(R.id.mood_relaxed);
+        neutral     = findViewById(R.id.mood_neutral);
+        worried     = findViewById(R.id.mood_worried);
+        frustrated  = findViewById(R.id.mood_frustrated);
+        tired       = findViewById(R.id.mood_tired);
+        sad         = findViewById(R.id.mood_sad);
         createListeners(happy, energetic, satisfied, relaxed, neutral, worried, frustrated, tired, sad);
 
-        back = findViewById(R.id.back_button);
+        back = findViewById(R.id.back_button_mood);
         back.setOnClickListener(new View.OnClickListener() {
 
             @Override
@@ -76,8 +77,7 @@ public class MoodHandler extends AppCompatActivity {
             }
         });
 
-        // BUTTON TO TEST READING MOOD FROM DATABASE
-        read = findViewById(R.id.read_mood);
+        read = findViewById(R.id.register);
         read.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -165,12 +165,6 @@ public class MoodHandler extends AppCompatActivity {
         return endOfDay ? getEndOfDay(time) : getStartOfDay(time);
     }
 
-    public String getDateFromTimestamp(long timestamp) {
-        SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy");
-        Date date = new Date(timestamp);
-        return sdf.format(date);
-    }
-
     private long getStartOfDay(long timestamp){
         Calendar day = Calendar.getInstance();
         day.setTimeInMillis(timestamp);
@@ -238,7 +232,8 @@ public class MoodHandler extends AppCompatActivity {
         writeMood(mood);
     }
 
-    private void createListeners(Button happy, Button energetic, Button satisfied, Button relaxed, Button neutral, Button worried, Button frustrated, Button tired, Button sad){
+
+    private void createListeners(ImageView happy, ImageView energetic, ImageView satisfied, ImageView relaxed, ImageView neutral, ImageView worried, ImageView frustrated, ImageView tired, ImageView sad){
         happy.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -300,7 +295,7 @@ public class MoodHandler extends AppCompatActivity {
     }
 
     private void mainView(){
-        Intent intent = new Intent(getApplicationContext(), LoginActivity.class);
+        Intent intent = new Intent(getApplicationContext(), MainActivity.class);
         startActivity(intent);
         finish();
     }

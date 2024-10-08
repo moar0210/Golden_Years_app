@@ -27,11 +27,11 @@ public class MainActivity extends AppCompatActivity {
 
     static final int MOOD_TIMER = 17;
 
-    ImageView buttonLogout;
+    ImageView buttonSettings;
     FirebaseAuth auth;
     FirebaseUser user;
     TextView textView;
-    Button r_mood_button;
+    Button r_mood_button, buttonLogout;
     LinearLayout mood_container;
     ImageView buttonActivity;
 
@@ -42,7 +42,7 @@ public class MainActivity extends AppCompatActivity {
 
         auth = FirebaseAuth.getInstance();
         user = auth.getCurrentUser();
-        buttonLogout = findViewById(R.id.nav_settings);
+        buttonSettings = findViewById(R.id.nav_settings);
         textView = findViewById(R.id.username_text);
         buttonActivity = findViewById(R.id.nav_goals);
         mood_container = findViewById(R.id.mood_container);
@@ -57,13 +57,15 @@ public class MainActivity extends AppCompatActivity {
             textView.setText(user.getDisplayName());
         }
 
-        buttonLogout.setOnClickListener(new View.OnClickListener() {
+        buttonSettings.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View view) {
-                FirebaseAuth.getInstance().signOut();
-                loginView();
+            public void onClick(View v) {
+                Intent intent = new Intent(getApplicationContext(), Settings.class);
+                startActivity(intent);
+                finish();
             }
         });
+
 
         buttonActivity.setOnClickListener(new View.OnClickListener() {
             @Override

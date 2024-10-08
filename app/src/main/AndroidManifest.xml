@@ -56,6 +56,11 @@
             android:exported="true"/>
 
         <activity
+            android:name=".Settings"
+            android:theme="@style/Theme.Material3.Light.NoActionBar"
+            android:exported="true"/>
+
+        <activity
             android:name=".LoginActivity"
             android:theme="@style/Theme.Material3.Light.NoActionBar"
             android:exported="true">

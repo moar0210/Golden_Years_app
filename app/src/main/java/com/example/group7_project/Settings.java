@@ -17,25 +17,24 @@ public class Settings extends AppCompatActivity {
 
     RadioGroup radioTextSize;
     TextView textView;
-    Button buttonLogout; // Declare the logout button
+    Button buttonLogout;
     int newSize;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_settings); // Ensure this matches your layout file
+        setContentView(R.layout.activity_settings);
 
-        // Initialize your views
         radioTextSize = findViewById(R.id.radio_textsize);
         textView = findViewById(R.id.text_view);
-        buttonLogout = findViewById(R.id.button_logout); // Initialize the logout button here
+        buttonLogout = findViewById(R.id.button_logout);
 
-        // Load saved text size from SharedPreferences
         SharedPreferences preferences = getSharedPreferences("SettingsPrefs", MODE_PRIVATE);
         int savedTextSize = preferences.getInt("textSize", 20);
         textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
 
-        // Set up the RadioGroup listener
+        updateRadioButtonState(savedTextSize);
+
         radioTextSize.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(RadioGroup group, int checkedId) {
@@ -45,25 +44,29 @@ public class Settings extends AppCompatActivity {
                     newSize = 30;
                 }
 
-                // Update the text size
                 textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, newSize);
-
-                // Save the new text size to SharedPreferences
                 SharedPreferences.Editor editor = preferences.edit();
                 editor.putInt("textSize", newSize);
                 editor.apply();
             }
         });
 
-        // Set up the logout button listener
         buttonLogout.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                FirebaseAuth.getInstance().signOut(); // Sign out the user
+                FirebaseAuth.getInstance().signOut();
                 Intent intent = new Intent(getApplicationContext(), LoginActivity.class);
                 startActivity(intent);
-                finish(); // Finish the Settings activity to remove it from the back stack
+                finish();
             }
         });
+    }
+
+    private void updateRadioButtonState(int savedTextSize) {
+        if (savedTextSize == 20) {
+            radioTextSize.check(R.id.radio_standard);
+        } else if (savedTextSize == 30) {
+            radioTextSize.check(R.id.radio_large);
+        }
     }
 }

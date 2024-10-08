@@ -24,7 +24,6 @@
         android:textStyle="bold"
         android:textColor="#4B6679" />
 
-    <!-- Button for "Get Started" -->
     <Button
         android:id="@+id/get_started_button"
         android:layout_width="wrap_content"
@@ -40,7 +39,6 @@
         android:stateListAnimator="@null" />
 
 
-    <!-- LinearLayout for navigation bar -->
     <LinearLayout
         android:id="@+id/navigation_bar"
         android:layout_width="match_parent"

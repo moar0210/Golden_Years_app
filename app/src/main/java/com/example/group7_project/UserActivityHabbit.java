@@ -66,6 +66,7 @@ public class UserActivityHabbit extends AppCompatActivity {
 
     private void loginView() {
         Intent intent = new Intent(getApplicationContext(), LoginActivity.class);
+        auth.signOut();
         startActivity(intent);
         finish();
     }

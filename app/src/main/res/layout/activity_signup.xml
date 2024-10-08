@@ -106,19 +106,12 @@
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/country"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="8dp"
         android:maxWidth="488dp"
         android:hint="@string/country">
-
-        <AutoCompleteTextView
-            android:id="@+id/country"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="12dp"
-            android:text="Sweden"
-            android:inputType="none" />
     </com.google.android.material.textfield.TextInputLayout>
 
 

@@ -33,7 +33,6 @@ public class MainActivity extends AppCompatActivity {
 
     static final int MOOD_TIMER = 17;
 
-    ImageView buttonLogout;
     FirebaseAuth auth;
     FirebaseUser user;
     TextView textView;
@@ -44,39 +43,30 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.home1);
 
+        // Initiera Firebase Authentication
         auth = FirebaseAuth.getInstance();
         user = auth.getCurrentUser();
-        buttonLogout = findViewById(R.id.logout);
-        textView = findViewById(R.id.user);
-        pointsView = findViewById(R.id.daily_points);
-        Button buttonActivity = findViewById(R.id.activitys);
 
-        if(user == null){
+        //textView = findViewById(R.id.user);
+        //pointsView = findViewById(R.id.daily_points);
+        ImageView navGoalsButton = findViewById(R.id.nav_goals);
+
+
+        if (user == null) {
             loginView();
-        }
-        else{
-            textView.setText("Welcome "+user.getDisplayName()+"!");
+        } else {
+            // Om inloggad, visa välkomstmeddelande
+            //textView.setText("Welcome " + user.getDisplayName() + "!");
+            //getDailyPoints();
         }
 
-
-        buttonLogout.setOnClickListener(new View.OnClickListener() {
+        navGoalsButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                FirebaseAuth.getInstance().signOut();
-                loginView();
-            }
-        });
-
-        buttonActivity.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent intent = new Intent(getApplicationContext(), UserActivityHabbit.class);
+                Intent intent = new Intent(MainActivity.this, UserActivityHabbit.class);
                 startActivity(intent);
-                finish();
             }
         });
-
-        getDailyPoints();
     }
 
     private void loginView(){

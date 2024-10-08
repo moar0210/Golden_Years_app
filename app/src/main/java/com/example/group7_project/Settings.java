@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 
@@ -15,15 +16,30 @@ import com.google.firebase.auth.FirebaseAuth;
 
 public class Settings extends AppCompatActivity {
 
+    static final int DEFAULT_SIZE = 20;
+    static final int LARGE_SIZE = 25;
+
     RadioGroup radioTextSize;
     TextView textView;
     Button buttonLogout;
+    ImageView buttonBack;
     int newSize;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
+
+        buttonBack = findViewById(R.id.back_button_settings);
+        buttonBack.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View view) {
+                Intent intent = new Intent(getApplicationContext(), MainActivity.class);
+                startActivity(intent);
+                finish();
+            }
+        });
 
         radioTextSize = findViewById(R.id.radio_textsize);
         textView = findViewById(R.id.text_view);
@@ -39,9 +55,9 @@ public class Settings extends AppCompatActivity {
             @Override
             public void onCheckedChanged(RadioGroup group, int checkedId) {
                 if (checkedId == R.id.radio_standard) {
-                    newSize = 20;
+                    newSize = DEFAULT_SIZE;
                 } else if (checkedId == R.id.radio_large) {
-                    newSize = 30;
+                    newSize = LARGE_SIZE;
                 }
 
                 textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, newSize);
@@ -63,9 +79,9 @@ public class Settings extends AppCompatActivity {
     }
 
     private void updateRadioButtonState(int savedTextSize) {
-        if (savedTextSize == 20) {
+        if (savedTextSize == DEFAULT_SIZE) {
             radioTextSize.check(R.id.radio_standard);
-        } else if (savedTextSize == 30) {
+        } else if (savedTextSize == LARGE_SIZE) {
             radioTextSize.check(R.id.radio_large);
         }
     }

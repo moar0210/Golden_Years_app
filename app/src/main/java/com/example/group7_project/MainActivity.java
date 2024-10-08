@@ -35,7 +35,6 @@ public class MainActivity extends AppCompatActivity {
     LinearLayout mood_container;
     ImageView buttonActivity;
 
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -75,8 +74,6 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-
-
         r_mood_button = findViewById(R.id.register_mood_button);
         Calendar calendar = Calendar.getInstance();
         int currentHour = calendar.get(Calendar.HOUR_OF_DAY);
@@ -86,7 +83,6 @@ public class MainActivity extends AppCompatActivity {
         } else {
             mood_container.setVisibility(View.GONE);
         }
-
 
         r_mood_button.setOnClickListener(new View.OnClickListener() {
             @Override

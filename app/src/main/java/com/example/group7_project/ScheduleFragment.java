@@ -13,6 +13,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -27,6 +29,8 @@ public class ScheduleFragment extends Fragment {
 
     private FirebaseDatabase firebaseDatabase;
     private DatabaseReference activitiesRef;
+    private FirebaseAuth auth;
+    private FirebaseUser user;
 
     private Calendar currentWeekCalendar;
 
@@ -55,7 +59,13 @@ public class ScheduleFragment extends Fragment {
         layoutSunday = view.findViewById(R.id.layout_sunday);
 
         firebaseDatabase = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
-        activitiesRef = firebaseDatabase.getReference().child("activities");
+        auth = FirebaseAuth.getInstance();
+        user = auth.getCurrentUser();
+
+        if (user != null) {
+            String userId = user.getUid();
+            activitiesRef = firebaseDatabase.getReference().child("activities").child(userId);
+        }
 
         currentWeekCalendar = Calendar.getInstance();
         setWeekDateRange();
@@ -90,6 +100,11 @@ public class ScheduleFragment extends Fragment {
     }
 
     private void loadActivities() {
+        if (user == null) {
+            Log.e(TAG, "User is not authenticated");
+            return;
+        }
+
         activitiesRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
@@ -97,11 +112,9 @@ public class ScheduleFragment extends Fragment {
                 clearAllDayLayouts();
 
                 for (DataSnapshot activitySnapshot : dataSnapshot.getChildren()) {
-                    for (DataSnapshot nestedActivitySnapshot : activitySnapshot.getChildren()) {
-                        Activity activity = nestedActivitySnapshot.getValue(Activity.class);
-                        if (activity != null) {
-                            handleActivityRepetitions(activity);
-                        }
+                    Activity activity = activitySnapshot.getValue(Activity.class);
+                    if (activity != null) {
+                        handleActivityRepetitions(activity);
                     }
                 }
             }
@@ -170,7 +183,7 @@ public class ScheduleFragment extends Fragment {
     private void addActivityToDay(Activity activity, int dayOfWeek) {
         // Create a TextView for the activity
         TextView activityView = new TextView(getContext());
-        activityView.setText("• " + activity.getName());
+        activityView.setText("\u2022 " + activity.getName());
         activityView.setPadding(16, 8, 16, 8);
 
         LinearLayout dayLayout = null;

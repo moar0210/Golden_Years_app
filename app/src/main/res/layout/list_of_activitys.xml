@@ -4,7 +4,6 @@
     android:layout_height="match_parent"
     android:background="#FFFFFF">
 
-    <!-- Back Button -->
     <ImageView
         android:id="@+id/back_button_for_activity"
         android:layout_width="36dp"
@@ -13,7 +12,6 @@
         android:layout_marginTop="16dp"
         android:src="@drawable/arrowleft" />
 
-    <!-- Title -->
     <TextView
         android:id="@+id/title"
         android:layout_width="wrap_content"
@@ -21,12 +19,11 @@
         android:layout_below="@id/back_button_for_activity"
         android:layout_centerHorizontal="true"
         android:layout_marginTop="16dp"
-        android:text="Chose your habit"
+        android:text="Choose your habit"
         android:textColor="#000000"
         android:textSize="22sp"
         android:textStyle="bold" />
 
-    <!-- ScrollView for scrolling content -->
     <ScrollView
         android:id="@+id/scroll_view"
         android:layout_width="match_parent"
@@ -34,7 +31,6 @@
         android:layout_below="@id/title"
         android:layout_marginTop="16dp">
 
-        <!-- Container for habit choices -->
         <LinearLayout
             android:id="@+id/habits_container"
             android:layout_width="match_parent"
@@ -42,7 +38,6 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- First Row: Walking and Light Exercise -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -50,7 +45,6 @@
                 android:gravity="center"
                 android:layout_marginBottom="16dp">
 
-                <!-- Walking -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -59,7 +53,7 @@
                     android:gravity="center">
 
                     <ImageView
-                        android:id="@+id/walking"
+                        android:id="@+id/Walking"
                         android:layout_width="150dp"
                         android:layout_height="150dp"
                         android:src="@drawable/walking_image"
@@ -75,7 +69,6 @@
                         android:layout_marginTop="12dp" />
                 </LinearLayout>
 
-                <!-- Light Exercise -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -101,7 +94,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Second Row: Reading and Writing -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -109,7 +101,6 @@
                 android:gravity="center"
                 android:layout_marginBottom="16dp">
 
-                <!-- Reading for 60 minutes -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -128,13 +119,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center"
-                        android:text="Reading for 60 minutes"
+                        android:text="Reading"
                         android:textColor="#000000"
                         android:textSize="18sp"
                         android:layout_marginTop="12dp" />
                 </LinearLayout>
 
-                <!-- Writing Journal -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -153,14 +143,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center"
-                        android:text="Writing Journal"
+                        android:text="Writing"
                         android:textColor="#000000"
                         android:textSize="18sp"
                         android:layout_marginTop="12dp" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Third Row: Meditation and Meeting a Friend -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -168,7 +157,6 @@
                 android:gravity="center"
                 android:layout_marginBottom="16dp">
 
-                <!-- Meditation for 20 minutes -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -187,13 +175,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center"
-                        android:text="Meditation for 20 minutes"
+                        android:text="Meditation"
                         android:textColor="#000000"
                         android:textSize="18sp"
                         android:layout_marginTop="12dp" />
                 </LinearLayout>
 
-                <!-- Meet a Friend -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -212,14 +199,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center"
-                        android:text="Meet a Friend"
+                        android:text="Social Interactions"
                         android:textColor="#000000"
                         android:textSize="18sp"
                         android:layout_marginTop="12dp" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Fourth Row: Phone Calls and Volunteering -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -227,7 +213,6 @@
                 android:gravity="center"
                 android:layout_marginBottom="16dp">
 
-                <!-- Phone Calls -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -252,7 +237,6 @@
                         android:layout_marginTop="12dp" />
                 </LinearLayout>
 
-                <!-- Volunteering -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -278,7 +262,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Fifth Row: Gardening and Music -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -286,7 +269,6 @@
                 android:gravity="center"
                 android:layout_marginBottom="16dp">
 
-                <!-- Gardening -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -311,7 +293,6 @@
                         android:layout_marginTop="12dp" />
                 </LinearLayout>
 
-                <!-- Music -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -344,7 +325,6 @@
                 android:gravity="center"
                 android:layout_marginBottom="16dp">
 
-                <!-- Gardening -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -363,14 +343,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center"
-                        android:text="Pet care"
+                        android:text="Pet Care"
                         android:textColor="#000000"
                         android:textSize="18sp"
                         android:layout_marginTop="12dp" />
                 </LinearLayout>
 
-
-                <LinearLayout
+                <!--<LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -392,7 +371,7 @@
                         android:textColor="#000000"
                         android:textSize="18sp"
                         android:layout_marginTop="12dp" />
-                </LinearLayout>
+                </LinearLayout>-->
             </LinearLayout>
 
         </LinearLayout>

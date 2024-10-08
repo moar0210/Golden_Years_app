@@ -38,7 +38,6 @@ public class SignupActivity extends AppCompatActivity {
     TextInputEditText editTextEmail, editTextPassword, editTextName, editTextPhoneNum, editTextBirthDate, editTextCountry;
     String gender;
     RadioGroup radioGroupGender;
-    //ImageView arrow_button;
     Button arrow_button;
     Button buttonSignup;
     FirebaseAuth mAuth;
@@ -165,9 +164,8 @@ public class SignupActivity extends AppCompatActivity {
     private void writeUserToDatabase(FirebaseUser currentUser, User user) {
         usersRef = database.getReference("users");
 
-        // Uppdatera användarprofilen i Authentication
         UserProfileChangeRequest profileUpdates = new UserProfileChangeRequest.Builder()
-                .setDisplayName(user.getName()) // Hämta namnet från User-objektet
+                .setDisplayName(user.getName())
                 .build();
 
         currentUser.updateProfile(profileUpdates)
@@ -175,7 +173,6 @@ public class SignupActivity extends AppCompatActivity {
                     if (profileTask.isSuccessful()) {
                         Log.d("Firebase", "User profile updated.");
 
-                        // Skriv användardata till databasen efter att profilen har uppdaterats
                         usersRef.child(currentUser.getUid()).setValue(user)
                                 .addOnCompleteListener(task -> {
                                     if (task.isSuccessful()) {
@@ -189,7 +186,6 @@ public class SignupActivity extends AppCompatActivity {
                                 });
                     } else {
                         Log.w("Firebase", "Failed to update user profile.", profileTask.getException());
-                        // Hantera eventuellt felet här, t.ex. genom att visa ett felmeddelande
                     }
                 });
     }

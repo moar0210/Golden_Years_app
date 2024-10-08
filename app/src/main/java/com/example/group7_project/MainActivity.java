@@ -50,7 +50,7 @@ public class MainActivity extends AppCompatActivity {
         user = auth.getCurrentUser();
         buttonLogout = findViewById(R.id.logout);
         textView = findViewById(R.id.user);
-        pointsView = findViewById(R.id.daily_points); // Initiera pointsView
+        pointsView = findViewById(R.id.daily_points);
         Button buttonActivity = findViewById(R.id.activitys);
 
         if(user == null){
@@ -78,7 +78,7 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        getDailyPoints(); // Anropa getDailyPoints efter att pointsView har initialiserats
+        getDailyPoints();
     }
 
     private void loginView(){

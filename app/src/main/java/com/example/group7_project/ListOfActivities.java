@@ -12,7 +12,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-public class ListOfActivities extends AppCompatActivity {
+public class ListOfActivities extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

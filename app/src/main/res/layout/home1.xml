@@ -110,6 +110,19 @@
                 android:textSize="20sp"
                 android:textColor="#333333" />
 
+            <TextView
+                android:id="@+id/todays_points"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="#FFFFFF"
+                android:elevation="4dp"
+                android:gravity="center"
+                android:padding="16dp"
+                android:text=" ."
+                android:textColor="#333333"
+                android:textSize="20sp" />
+
             <LinearLayout
                 android:id="@+id/goals_list"
                 android:layout_width="match_parent"

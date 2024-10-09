@@ -28,6 +28,11 @@ public class UserActivity {
         return points;
     }
 
+    public long getTimestamp() {
+        return timestamp;
+    }
+
+
     public void setPoints(int points) {
         this.points = points;
     }

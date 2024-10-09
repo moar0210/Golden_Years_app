@@ -49,7 +49,8 @@
     <string name="mood_saved">"Mood saved!</string>
     <string name="retrieved_mood">Retrieved mood: %1$d</string>
     <string name="whentostart">When do you want to start you activity?</string>
-
+    <string name="standard">Standard</string>
+    <string name="large">Large</string>
 
 
 </resources>

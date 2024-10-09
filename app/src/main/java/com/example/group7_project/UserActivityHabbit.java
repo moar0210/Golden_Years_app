@@ -11,7 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
-public class UserActivityHabbit extends AppCompatActivity {
+public class UserActivityHabbit extends BaseActivity {
 
     FirebaseAuth auth;
     FirebaseUser user;

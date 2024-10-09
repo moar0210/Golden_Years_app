@@ -95,7 +95,6 @@ public class ActivityPage extends AppCompatActivity {
             else if (checkedId == R.id.once_radio) {
                 repetition = 0;
             }
-            Toast.makeText(ActivityPage.this, "Repetition: " + repetition, Toast.LENGTH_SHORT).show();
         });
 
         database = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
@@ -211,6 +210,7 @@ public class ActivityPage extends AppCompatActivity {
                     .addOnCompleteListener(task -> {
                         if (task.isSuccessful()) {
                             Log.d("Firebase", "Activity saved successfully.");
+                            Toast.makeText(ActivityPage.this, "Activity added!", Toast.LENGTH_SHORT).show();
 
                             Intent intent = new Intent(ActivityPage.this, ListOfActivities.class);
                             startActivity(intent);

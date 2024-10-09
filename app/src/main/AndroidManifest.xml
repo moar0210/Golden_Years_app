@@ -29,14 +29,9 @@
             android:name=".MainActivity"
             android:exported="true"
             />
-        <activity android:name=".Setting" />
-
-
 
         <activity android:name=".UserActivityHabbit" />
         <activity android:name=".ListOfActivities" />
-
-
 
         <activity
             android:name=".SignupActivity"

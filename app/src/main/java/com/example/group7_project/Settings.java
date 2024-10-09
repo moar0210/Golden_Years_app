@@ -16,7 +16,6 @@ import com.google.firebase.auth.FirebaseAuth;
 
 public class Settings extends BaseActivity {
 
-    //test
     static final int DEFAULT_SIZE = 20;
     static final int LARGE_SIZE = 25;
 
@@ -29,7 +28,7 @@ public class Settings extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_settings);
+        setContentView(R.layout.settings);
 
         buttonBack = findViewById(R.id.back_button_settings);
         buttonBack.setOnClickListener(new View.OnClickListener() {
@@ -42,9 +41,9 @@ public class Settings extends BaseActivity {
             }
         });
 
-        radioTextSize = findViewById(R.id.radio_textsize);
+        radioTextSize = findViewById(R.id.radio_group_text_size);
         textView = findViewById(R.id.text_view);
-        buttonLogout = findViewById(R.id.button_logout);
+        buttonLogout = findViewById(R.id.btn_logout);
 
         SharedPreferences preferences = getSharedPreferences("SettingsPrefs", MODE_PRIVATE);
         int savedTextSize = preferences.getInt("textSize", DEFAULT_SIZE);
@@ -55,9 +54,9 @@ public class Settings extends BaseActivity {
         radioTextSize.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(RadioGroup group, int checkedId) {
-                if (checkedId == R.id.radio_standard) {
+                if (checkedId == R.id.radio_medium_text) {
                     newSize = DEFAULT_SIZE;
-                } else if (checkedId == R.id.radio_large) {
+                } else if (checkedId == R.id.radio_bigger_text) {
                     newSize = LARGE_SIZE;
                 }
 
@@ -81,9 +80,9 @@ public class Settings extends BaseActivity {
 
     private void updateRadioButtonState(int savedTextSize) {
         if (savedTextSize == DEFAULT_SIZE) {
-            radioTextSize.check(R.id.radio_standard);
+            radioTextSize.check(R.id.radio_medium_text);
         } else if (savedTextSize == LARGE_SIZE) {
-            radioTextSize.check(R.id.radio_large);
+            radioTextSize.check(R.id.radio_bigger_text);
         }
     }
 }

@@ -78,15 +78,14 @@ public class SignupActivity extends AppCompatActivity {
         editTextName = findViewById(R.id.name);
         editTextPhoneNum = findViewById(R.id.phone_num);
         buttonSignup = findViewById(R.id.button_signup);
-        radioGroupGender = findViewById(R.id.radio_roup_gender);
+        radioGroupGender = findViewById(R.id.radio_group_gender);
         editTextBirthDate = findViewById(R.id.birth_date);
-        editTextCountry = findViewById(R.id.country);
+        editTextCountry = findViewById(R.id.country_autocomplete);
         calendar = Calendar.getInstance();
 
         String[] countries = {"Sweden", "Norway", "Denmark", "Finland", "Iceland", "Germany", "France", "Italy", "USA"};
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, countries);
         editTextCountry.setAdapter(adapter);
-
         editTextCountry.setThreshold(0);
 
         if (editTextCountry.getText().toString().isEmpty()) {
@@ -123,7 +122,6 @@ public class SignupActivity extends AppCompatActivity {
         arrow_button = findViewById(R.id.back_button);
 
         arrow_button.setOnClickListener(new View.OnClickListener() {
-
             @Override
             public void onClick(View view) {
                 Intent intent = new Intent(getApplicationContext(), LoginActivity.class);
@@ -132,22 +130,20 @@ public class SignupActivity extends AppCompatActivity {
             }
         });
 
-
         buttonSignup.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-
                 String email, password, name, phoneNum, birthDate, country;
-                email       = String.valueOf(editTextEmail.getText()).trim();
-                password    = String.valueOf(editTextPassword.getText());
-                name        = String.valueOf(editTextName.getText());
+                email = String.valueOf(editTextEmail.getText()).trim();
+                password = String.valueOf(editTextPassword.getText());
+                name = String.valueOf(editTextName.getText());
                 if(!name.isEmpty()){
-                    name        = name.substring(0,1).toUpperCase() + name.substring(1);
+                    name = name.substring(0,1).toUpperCase() + name.substring(1);
                 }
 
-                phoneNum    = String.valueOf(editTextPhoneNum.getText());
-                birthDate   = String.valueOf(editTextBirthDate.getText());
-                country     = String.valueOf(editTextCountry.getText());
+                phoneNum = String.valueOf(editTextPhoneNum.getText());
+                birthDate = String.valueOf(editTextBirthDate.getText());
+                country = String.valueOf(editTextCountry.getText());
                 if (!country.isEmpty()) {
                     country = country.substring(0, 1).toUpperCase() + country.substring(1);
                 }
@@ -159,7 +155,7 @@ public class SignupActivity extends AppCompatActivity {
         });
     }
 
-    private void createUser(String name, String email, String password, String phoneNum, String birthDate, String gender, String country){
+    private void createUser(String name, String email, String password, String phoneNum, String birthDate, String gender, String country) {
         Log.d("EmailValidation", "Email to be registered: " + email);
         mAuth.createUserWithEmailAndPassword(email, password).addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
             @Override
@@ -214,7 +210,7 @@ public class SignupActivity extends AppCompatActivity {
             Toast.makeText(SignupActivity.this, "Please enter a name", Toast.LENGTH_SHORT).show();
             return false;
         } else if(name.matches(".*\\d.*")){
-            Toast.makeText(SignupActivity.this, "Numbers in 'Name' are not allowed ", Toast.LENGTH_SHORT).show();
+            Toast.makeText(SignupActivity.this, "Numbers in 'Name' are not allowed", Toast.LENGTH_SHORT).show();
             return false;
         }
         if (phoneNum.isEmpty()) {

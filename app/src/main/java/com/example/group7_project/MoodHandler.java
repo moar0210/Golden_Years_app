@@ -76,25 +76,6 @@ public class MoodHandler extends AppCompatActivity {
                 mainView();
             }
         });
-
-        read = findViewById(R.id.register);
-        read.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                getMoodForDay(today, new IDataCallBack() {
-                    @Override
-                    public void onDataRetrieved(int mood) {
-                        Toast.makeText(MoodHandler.this, "Retrieved mood: " + mood, Toast.LENGTH_SHORT).show();
-                    }
-                    @Override
-                    public void onError(String errorMessage) {
-                        Toast.makeText(MoodHandler.this, errorMessage, Toast.LENGTH_SHORT).show();
-                    }
-                    @Override
-                    public void onDataExists(boolean exists){}
-                });
-            }
-        });
     }
 
     public void getMoodForDay(long timestamp, IDataCallBack callBack){
@@ -230,6 +211,7 @@ public class MoodHandler extends AppCompatActivity {
         }
         Toast.makeText(MoodHandler.this, "Entered mood: " + msg, Toast.LENGTH_SHORT).show();
         writeMood(mood);
+        mainView();
     }
 
 

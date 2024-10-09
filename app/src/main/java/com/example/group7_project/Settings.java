@@ -46,7 +46,7 @@ public class Settings extends AppCompatActivity {
         buttonLogout = findViewById(R.id.button_logout);
 
         SharedPreferences preferences = getSharedPreferences("SettingsPrefs", MODE_PRIVATE);
-        int savedTextSize = preferences.getInt("textSize", 20);
+        int savedTextSize = preferences.getInt("textSize", DEFAULT_SIZE);
         textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
 
         updateRadioButtonState(savedTextSize);

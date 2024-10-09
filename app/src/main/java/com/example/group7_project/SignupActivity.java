@@ -1,9 +1,17 @@
 package com.example.group7_project;
 
+import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.app.DatePickerDialog;
-import java.util.Calendar;
+import android.text.TextUtils;
+import android.util.Log;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.AutoCompleteTextView;
+import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.RadioGroup;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
@@ -11,14 +19,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-
-import android.text.TextUtils;
-import android.util.Log;
-import android.view.View;
-import android.widget.Button;
-import android.widget.ImageView;
-import android.widget.RadioGroup;
-import android.widget.Toast;
 
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
@@ -29,16 +29,19 @@ import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.UserProfileChangeRequest;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
+import java.util.Calendar;
+
 public class SignupActivity extends AppCompatActivity {
 
-    TextInputEditText editTextEmail, editTextPassword, editTextName, editTextPhoneNum, editTextBirthDate, editTextCountry;
+    TextInputEditText editTextEmail, editTextPassword, editTextName, editTextPhoneNum, editTextBirthDate;
+    AutoCompleteTextView editTextCountry;
     String gender;
     RadioGroup radioGroupGender;
-    //ImageView arrow_button;
-    Button arrow_button;
+    ImageView arrow_button;
     Button buttonSignup;
     FirebaseAuth mAuth;
     FirebaseUser currentUser;
@@ -49,9 +52,10 @@ public class SignupActivity extends AppCompatActivity {
     @Override
     public void onStart() {
         super.onStart();
+        mAuth = FirebaseAuth.getInstance();
         currentUser = mAuth.getCurrentUser();
         database = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
-        if(currentUser != null){
+        if (currentUser != null) {
             Intent intent = new Intent(getApplicationContext(), MainActivity.class);
             startActivity(intent);
             finish();
@@ -69,42 +73,55 @@ public class SignupActivity extends AppCompatActivity {
             return insets;
         });
 
-        editTextEmail       = findViewById(R.id.email);
-        editTextPassword    = findViewById(R.id.password);
-        editTextName        = findViewById(R.id.name);
-        editTextPhoneNum    = findViewById(R.id.phone_num);
-        editTextCountry     = findViewById(R.id.country);
-        buttonSignup        = findViewById(R.id.button_signup);
-        radioGroupGender    = findViewById(R.id.radio_roup_gender);
-        editTextBirthDate   = findViewById(R.id.birth_date);
-        calendar            = Calendar.getInstance();
+        editTextEmail = findViewById(R.id.email);
+        editTextPassword = findViewById(R.id.password);
+        editTextName = findViewById(R.id.name);
+        editTextPhoneNum = findViewById(R.id.phone_num);
+        buttonSignup = findViewById(R.id.button_signup);
+        radioGroupGender = findViewById(R.id.radio_roup_gender);
+        editTextBirthDate = findViewById(R.id.birth_date);
+        editTextCountry = findViewById(R.id.country);
+        calendar = Calendar.getInstance();
+
+        String[] countries = {"Sweden", "Norway", "Denmark", "Finland", "Iceland", "Germany", "France", "Italy", "USA"};
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, countries);
+        editTextCountry.setAdapter(adapter);
+
+        editTextCountry.setThreshold(0);
+
+        if (editTextCountry.getText().toString().isEmpty()) {
+            editTextCountry.setText("Sweden", false);
+        }
+
+        editTextCountry.setOnClickListener(v -> editTextCountry.showDropDown());
+
+        editTextCountry.setOnFocusChangeListener((v, hasFocus) -> {
+            if (hasFocus) {
+                editTextCountry.showDropDown();
+            }
+        });
 
         editTextBirthDate.setOnClickListener(v -> {
             new DatePickerDialog(
                     SignupActivity.this,
                     (view, year, monthOfYear, dayOfMonth) ->
-                            editTextBirthDate.setText(dayOfMonth + "/" + (monthOfYear + 1) + "/" + year),1960,
-                    calendar.get(Calendar.JANUARY),1
+                            editTextBirthDate.setText(dayOfMonth + "/" + (monthOfYear + 1) + "/" + year), 1960,
+                    calendar.get(Calendar.JANUARY), 1
             ).show();
         });
 
-
-        radioGroupGender.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(RadioGroup group, int checkedId) {
-                if (checkedId == R.id.radio_male) {
-                    gender = "Male";
-                } else if (checkedId == R.id.radio_female) {
-                    gender = "Female";
-                }
-                else if (checkedId == R.id.radio_other) {
-                    gender = "Other";
-                }
+        radioGroupGender.setOnCheckedChangeListener((group, checkedId) -> {
+            if (checkedId == R.id.radio_male) {
+                gender = "Male";
+            } else if (checkedId == R.id.radio_female) {
+                gender = "Female";
+            } else if (checkedId == R.id.radio_other) {
+                gender = "Other";
             }
         });
 
-        mAuth = FirebaseAuth.getInstance();
         arrow_button = findViewById(R.id.back_button);
+
         arrow_button.setOnClickListener(new View.OnClickListener() {
 
             @Override
@@ -114,7 +131,7 @@ public class SignupActivity extends AppCompatActivity {
                 finish();
             }
         });
-        editTextCountry.setText("Sweden");
+
 
         buttonSignup.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -143,39 +160,51 @@ public class SignupActivity extends AppCompatActivity {
     }
 
     private void createUser(String name, String email, String password, String phoneNum, String birthDate, String gender, String country){
-
-
-
         Log.d("EmailValidation", "Email to be registered: " + email);
-        mAuth.createUserWithEmailAndPassword(email, password)
-                .addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
-                    @Override
-                    public void onComplete(@NonNull Task<AuthResult> task) {
-                        if (task.isSuccessful()) {
-                            FirebaseUser currentUser = task.getResult().getUser();
-                            if (currentUser != null) {
-                                User user = new User(name, email, password, phoneNum, birthDate, gender, country);
-                                writeUserToDatabase(currentUser, user);
-                            }
-                        } else {
-                            Exception exception = task.getException();
-                            handleErrors(exception);
-                        }
+        mAuth.createUserWithEmailAndPassword(email, password).addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
+            @Override
+            public void onComplete(@NonNull Task<AuthResult> task) {
+                if (task.isSuccessful()) {
+                    Log.d("Firebase", "createUserWithEmail:success");
+                    FirebaseUser currentUser = mAuth.getCurrentUser();
+                    if (currentUser != null) {
+                        User user = new User(name, email, password, phoneNum, birthDate, gender, country);
+                        writeUserToDatabase(currentUser, user);
                     }
-                });
+                } else {
+                    Log.w("Firebase", "createUserWithEmail:failure", task.getException());
+                    Exception exception = task.getException();
+                    handleErrors(exception);
+                }
+            }
+        });
     }
 
-    private void writeUserToDatabase(FirebaseUser currentUser, User user){
+    private void writeUserToDatabase(FirebaseUser currentUser, User user) {
         usersRef = database.getReference("users");
-        usersRef.child(currentUser.getUid()).setValue(user)
-                .addOnCompleteListener(task -> {
-                    if (task.isSuccessful()){
-                        Log.d("Firebase", "User created and data was saved successfully.");
-                        Intent intent = new Intent(SignupActivity.this, MainActivity.class);
-                        startActivity(intent);
-                        finish();
+
+        UserProfileChangeRequest profileUpdates = new UserProfileChangeRequest.Builder()
+                .setDisplayName(user.getName())
+                .build();
+
+        currentUser.updateProfile(profileUpdates)
+                .addOnCompleteListener(profileTask -> {
+                    if (profileTask.isSuccessful()) {
+                        Log.d("Firebase", "User profile updated.");
+
+                        usersRef.child(currentUser.getUid()).setValue(user)
+                                .addOnCompleteListener(task -> {
+                                    if (task.isSuccessful()) {
+                                        Log.d("Firebase", "User created and data was saved successfully.");
+                                        Intent intent = new Intent(SignupActivity.this, MainActivity.class);
+                                        startActivity(intent);
+                                        finish();
+                                    } else {
+                                        Log.d("Firebase", "Error saving user data.", task.getException());
+                                    }
+                                });
                     } else {
-                        Log.d("Firebase", "Error saving user data.", task.getException());
+                        Log.w("Firebase", "Failed to update user profile.", profileTask.getException());
                     }
                 });
     }

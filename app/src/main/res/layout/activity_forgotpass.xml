@@ -28,6 +28,7 @@
         android:contentDescription="@string/logoDescription"
         android:layout_marginBottom="16dp" />
 
+
     <TextView
         android:id="@+id/enterEmailTitle"
         android:layout_width="wrap_content"
@@ -39,6 +40,7 @@
         android:layout_marginBottom="8dp"
         android:gravity="center"/>
 
+
     <TextView
         android:id="@+id/emailSubtitle"
         android:layout_width="wrap_content"
@@ -48,6 +50,7 @@
         android:textColor="@android:color/black"
         android:layout_marginBottom="24dp"
         android:gravity="center"/>
+
 
     <EditText
         android:id="@+id/emailPassreset"
@@ -59,6 +62,8 @@
         android:layout_marginBottom="16dp"
         android:background="@drawable/edit_text_border"
         android:textColor="@android:color/black"/>
+
+
 
     <Button
         android:id="@+id/button_submit_reset"

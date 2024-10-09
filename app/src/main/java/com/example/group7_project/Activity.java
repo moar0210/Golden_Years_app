@@ -28,30 +28,56 @@ public class Activity {
     public String getCategory() {
         return category;
     }
-
     public String getCommonId() { return commonId; }
-
     public String getDate() {
         return date;
     }
-
     public boolean isDone() {
         return done;
     }
-
     public String getName() {
         return name;
     }
-
     public int getPoints() {
         return points;
     }
-
     public int getRepetition() {
         return repetition;
     }
-
     public long getTimestamp() {
         return timestamp;
     }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public void setCommonId(String commonId) {
+        this.commonId = commonId;
+    }
+
+    public void setDate(String date) {
+        this.date = date;
+    }
+
+    public void setDone(boolean done) {
+        this.done = done;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setPoints(int points) {
+        this.points = points;
+    }
+
+    public void setRepetition(int repetition) {
+        this.repetition = repetition;
+    }
+
+    public void setTimestamp(long timestamp) {
+        this.timestamp = timestamp;
+    }
 }
+

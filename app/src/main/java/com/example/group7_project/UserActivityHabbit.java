@@ -27,7 +27,7 @@ public class UserActivityHabbit extends BaseActivity {
 
         Button getStartedButton = findViewById(R.id.get_started_button);
         ImageView nav_insights = findViewById(R.id.nav_home);
-        ImageView buttonLogout = findViewById(R.id.nav_settings);
+        ImageView buttonSettings = findViewById(R.id.nav_settings);
 
 
         if (user == null) {
@@ -55,11 +55,12 @@ public class UserActivityHabbit extends BaseActivity {
         });
 
 
-        buttonLogout.setOnClickListener(new View.OnClickListener() {
+        buttonSettings.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                FirebaseAuth.getInstance().signOut();
-                loginView();
+                Intent intent = new Intent(getApplicationContext(), Settings.class);
+                startActivity(intent);
+                finish();
             }
         });
     }

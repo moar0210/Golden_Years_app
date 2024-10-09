@@ -7,6 +7,7 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.os.Binder;
 import android.os.IBinder;
 import android.util.Log;
 
@@ -15,6 +16,15 @@ public class StepCounterService extends Service implements SensorEventListener {
     private SensorManager sensorManager;
     private Sensor stepCounterSensor;
     private int initialStepCount = 0;
+    private int stepsTaken = 0;
+
+    private final IBinder binder = new LocalBinder();
+
+    public class LocalBinder extends Binder {
+        StepCounterService getService() {
+            return StepCounterService.this;
+        }
+    }
 
     @Override
     public void onCreate() {
@@ -31,7 +41,7 @@ public class StepCounterService extends Service implements SensorEventListener {
                 getInitialStepCount();
             }
         } else {
-            Log.d("StepCounterService", "Step counter sensor not available.");
+            Log.d("StepCounterService", "Sensor not available.");
         }
         return START_STICKY;
     }
@@ -44,7 +54,7 @@ public class StepCounterService extends Service implements SensorEventListener {
 
     @Override
     public IBinder onBind(Intent intent) {
-        return null;
+        return binder;
     }
 
     @Override
@@ -54,7 +64,7 @@ public class StepCounterService extends Service implements SensorEventListener {
             if (initialStepCount == 0) {
                 initialStepCount = currentSteps;
             }
-            int stepsTaken = currentSteps - initialStepCount;
+            stepsTaken = currentSteps - initialStepCount;
             Log.d("StepCounterService", "Antal steg: " + stepsTaken);
         }
     }
@@ -64,5 +74,9 @@ public class StepCounterService extends Service implements SensorEventListener {
     }
 
     private void getInitialStepCount() {
+    }
+
+    public int getStepsTaken() {
+        return stepsTaken;
     }
 }

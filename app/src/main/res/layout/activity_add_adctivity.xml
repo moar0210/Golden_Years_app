@@ -15,99 +15,111 @@
 
     <TextView
         android:id="@+id/selected_activity_label"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:layout_gravity="center_horizontal"
-        android:text="Selected activity: "
-        android:textSize="20sp"
         android:background="#FFFFFF"
+        android:elevation="4dp"
+        android:gravity="center"
         android:padding="16dp"
+        android:text="Selected activity: "
         android:textColor="#333333"
-        android:elevation="4dp" />
+        android:textSize="20sp" />
 
     <TextView
         android:id="@+id/start_question_label"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="40dp"
-        android:layout_gravity="center_horizontal"
+        android:gravity="center"
         android:text="When do you wanna start your activity?"
-        android:textSize="20sp"
         android:textColor="#333333"
+        android:textSize="20sp"
         android:textStyle="bold" />
-
 
     <EditText
         android:id="@+id/date_picker"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:hint="@string/select_date"
         android:focusable="false"
-        android:inputType="date"/>
+        android:hint="@string/select_date"
+        android:inputType="date" />
 
-    <GridLayout
-        android:id="@+id/frequency_group"
+    <!--Styling in a Radiogroup with layout is not allowed, does not work at all. -->
+    <TextView
+        android:id="@+id/repetition_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="How often do you wish to perform this activity?"
+        android:textColor="#333333"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+    <RadioGroup
+        android:id="@+id/repetition_radio_group"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:alignmentMode="alignMargins"
-        android:layout_gravity="center"
-        android:columnCount="2"
-        android:gravity="center"
-        android:padding="16dp"
-        android:rowCount="2">
+        android:layout_marginTop="10dp"
+        android:gravity="left"
+        android:orientation="vertical">
 
         <RadioButton
-            android:id="@+id/daily_radio"
+            android:id="@+id/once_radio"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_row="0"
             android:layout_column="0"
-            android:layout_gravity="center"
-            android:text="Daily"
+            android:layout_marginEnd="16dp"
+            android:text="Once"
+            android:checked="true"
             android:textColor="#333333"
-            android:textSize="18sp"
-            android:gravity="center" />
+            android:textSize="25sp" />
 
-        <RadioButton
-            android:id="@+id/weekly_radio"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_row="0"
-            android:layout_column="1"
-            android:layout_gravity="center"
-            android:gravity="center"
-            android:text="Weekly"
-            android:textColor="#333333"
-            android:textSize="18sp" />
+            <RadioButton
+                android:id="@+id/daily_radio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_row="0"
+                android:layout_column="0"
+                android:layout_marginEnd="16dp"
+                android:text="Daily"
+                android:textColor="#333333"
+                android:textSize="25sp" />
 
-        <RadioButton
-            android:id="@+id/biweekly_radio"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_row="1"
-            android:layout_column="0"
-            android:layout_marginLeft="20dp"
-            android:layout_gravity="center"
-            android:gravity="center"
-            android:text="Biweekly"
-            android:textColor="#333333"
-            android:textSize="18sp" />
+            <RadioButton
+                android:id="@+id/weekly_radio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_row="0"
+                android:layout_column="1"
+                android:layout_marginEnd="16dp"
+                android:text="Weekly"
+                android:textColor="#333333"
+                android:textSize="25sp" />
 
-        <RadioButton
-            android:id="@+id/monthly_radio"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_row="1"
-            android:layout_column="1"
-            android:layout_gravity="center"
-            android:gravity="center"
-            android:text="Monthly"
-            android:textColor="#333333"
-            android:textSize="18sp" />
-    </GridLayout>
+            <RadioButton
+                android:id="@+id/biweekly_radio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_row="1"
+                android:layout_column="0"
+                android:layout_marginEnd="16dp"
+                android:text="Biweekly"
+                android:textColor="#333333"
+                android:textSize="25sp" />
+
+            <RadioButton
+                android:id="@+id/monthly_radio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_row="1"
+                android:layout_column="1"
+                android:text="Monthly"
+                android:textColor="#333333"
+                android:textSize="25sp" />
+
+    </RadioGroup>
 
     <Button
         android:id="@+id/add_activity_button"
@@ -116,9 +128,10 @@
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="40dp"
         android:backgroundTint="#4285F4"
+        android:padding="30dp"
         android:text="Add activity"
         android:textColor="#FFFFFF"
         android:textStyle="bold"
-        android:padding="12dp" />
+        android:textSize="20sp" />
 
 </LinearLayout>

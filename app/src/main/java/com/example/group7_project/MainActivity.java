@@ -23,15 +23,15 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-public class MainActivity extends BaseActivity {
+public class MainActivity extends AppCompatActivity {
 
     static final int MOOD_TIMER = 17;
 
-    ImageView buttonSettings;
+    ImageView setting;
     FirebaseAuth auth;
     FirebaseUser user;
     TextView textView;
-    Button r_mood_button, buttonLogout;
+    Button r_mood_button;
     LinearLayout mood_container;
     ImageView buttonActivity;
 
@@ -42,7 +42,7 @@ public class MainActivity extends BaseActivity {
 
         auth = FirebaseAuth.getInstance();
         user = auth.getCurrentUser();
-        buttonSettings = findViewById(R.id.nav_settings);
+        setting = findViewById(R.id.nav_settings);
         textView = findViewById(R.id.username_text);
         buttonActivity = findViewById(R.id.nav_goals);
         mood_container = findViewById(R.id.mood_container);
@@ -57,15 +57,15 @@ public class MainActivity extends BaseActivity {
             textView.setText(user.getDisplayName());
         }
 
-        buttonSettings.setOnClickListener(new View.OnClickListener() {
+        setting.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(getApplicationContext(), Settings.class);
+            public void onClick(View view) {
+
+                Intent intent = new Intent(MainActivity.this, Setting.class);
                 startActivity(intent);
                 finish();
             }
         });
-
 
         buttonActivity.setOnClickListener(new View.OnClickListener() {
             @Override

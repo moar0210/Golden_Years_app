@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="#E0F7F7">
+
+    <ImageView
+        android:id="@+id/back_button_settings"
+        android:layout_width="48dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:src="@drawable/arrowleft" />
+
+    <TextView
+        android:id="@+id/text_view"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginTop="290dp"
+        android:text="Change text size"
+        android:textSize="20sp"
+        android:visibility="gone"/>
+
+    <!-- Text Size Options with RadioGroup -->
+    <RadioGroup
+        android:id="@+id/radio_group_text_size"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:orientation="vertical">
+
+        <!-- Bigger Text Size Option -->
+        <RadioButton
+            android:id="@+id/radio_bigger_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Bigger text size"
+            android:textSize="30sp"
+            android:textColor="#000000"
+            android:buttonTint="#000000" />
+
+        <!-- Medium Text Size Option -->
+        <RadioButton
+            android:id="@+id/radio_medium_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Medium text size"
+            android:textSize="20sp"
+            android:textColor="#000000"
+            android:buttonTint="#000000" />
+
+    </RadioGroup>
+
+    <!-- Logout Button -->
+    <Button
+        android:id="@+id/btn_logout"
+        android:layout_width="250dp"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/radio_group_text_size"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="30dp"
+        android:text="Log out"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#4086f4"
+        android:textSize="18sp" />
+
+    <!-- Bottom Navigation Bar -->
+    <LinearLayout
+        android:id="@+id/navigation_bar"
+        android:layout_width="match_parent"
+        android:layout_height="55dp"
+        android:layout_alignParentBottom="true"
+        android:background="#FFFFFF"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:padding="1dp"
+        android:weightSum="4">
+
+        <ImageView
+            android:id="@+id/nav_home"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:src="@drawable/homeicon" />
+
+        <ImageView
+            android:id="@+id/nav_goals"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="#D3D3D3"
+            android:src="@drawable/hearthicon" />
+
+        <ImageView
+            android:id="@+id/nav_insights_activty"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:src="@drawable/leadericon" />
+
+        <ImageView
+            android:id="@+id/nav_settings"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:src="@drawable/settingicon" />
+    </LinearLayout>
+
+</RelativeLayout>

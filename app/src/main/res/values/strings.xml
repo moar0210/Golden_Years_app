@@ -21,6 +21,7 @@
     <string name="forgot_password">Forgot the password?</string>
     <string name="remember_me">Remember me</string>
     <string name="other">Other</string>
+    <string name="select_date">Select Date</string>
 
 
 
@@ -44,5 +45,12 @@
     <string name="how_do_you_feel_today">How do you feel today?</string>
     <string name="back">Back</string>
     <string name="read_mood">Read mood</string>
+
+    <string name="mood_saved">"Mood saved!</string>
+    <string name="retrieved_mood">Retrieved mood: %1$d</string>
+    <string name="whentostart">When do you want to start you activity?</string>
+    <string name="standard">Standard</string>
+    <string name="large">Large</string>
+
 
 </resources>

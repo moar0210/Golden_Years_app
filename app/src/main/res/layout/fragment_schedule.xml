@@ -5,7 +5,6 @@
     android:orientation="vertical"
     android:padding="16dp">
 
-    <!-- Navigation buttons with the week date range in the middle -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -21,7 +20,7 @@
 
         <TextView
             android:id="@+id/tv_week_date_range"
-            android:layout_width="wrap_content"
+            android:layout_width="200dp"
             android:layout_height="wrap_content"
             android:text="Week Date Range"
             android:textSize="18sp"
@@ -33,11 +32,18 @@
             android:id="@+id/btn_next_week"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Next Week"
+            android:text="Next     Week"
             android:layout_weight="1" />
     </LinearLayout>
 
-    <!-- Scrollable week view with even spacing for each day -->
+    <Button
+        android:id="@+id/btn_today"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Today"
+        android:layout_gravity="center"
+        android:layout_marginTop="5dp" />
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -48,7 +54,6 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Each day has its own section with even spacing and a divider -->
             <LinearLayout
                 android:id="@+id/layout_monday"
                 android:layout_width="match_parent"
@@ -89,7 +94,6 @@
                 android:layout_height="1dp"
                 android:background="?android:attr/listDivider" />
 
-            <!-- Repeat similar sections for all days of the week -->
             <LinearLayout
                 android:id="@+id/layout_wednesday"
                 android:layout_width="match_parent"
@@ -110,7 +114,6 @@
                 android:layout_height="1dp"
                 android:background="?android:attr/listDivider" />
 
-            <!-- Repeat the above layout for Thursday, Friday, Saturday, and Sunday -->
             <LinearLayout
                 android:id="@+id/layout_thursday"
                 android:layout_width="match_parent"

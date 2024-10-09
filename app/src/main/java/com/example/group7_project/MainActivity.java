@@ -1,84 +1,180 @@
 package com.example.group7_project;
 
+import android.Manifest;
+import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.content.ServiceConnection;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
-
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
+import android.os.IBinder;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
-public class MainActivity extends AppCompatActivity {
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
 
-    Button buttonLogout;
+public class MainActivity extends BaseActivity {
+
+    static final int MOOD_TIMER = 17;
+
+    ImageView setting;
     FirebaseAuth auth;
     FirebaseUser user;
     TextView textView;
-    Button viewScheduleButton;
-    boolean isScheduleFragmentVisible = false;
+    Button r_mood_button;
+    LinearLayout mood_container;
+    ImageView buttonActivity;
+
+    StepCounterService stepCounterService;
+    boolean bound = false;
+    TextView stepCountTextView;
+
+    private static final int PERMISSION_REQUEST_ACTIVITY_RECOGNITION = 1;
+
+    private ServiceConnection connection = new ServiceConnection() {
+        @Override
+        public void onServiceConnected(ComponentName className, IBinder service) {
+            StepCounterService.LocalBinder binder = (StepCounterService.LocalBinder) service;
+            stepCounterService = binder.getService();
+            bound = true;
+            updateStepCount();
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName arg0) {
+            bound = false;
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        setContentView(R.layout.home1);
 
         auth = FirebaseAuth.getInstance();
         user = auth.getCurrentUser();
-        buttonLogout = findViewById(R.id.logout);
-        textView = findViewById(R.id.user);
-        Button buttonActivity = findViewById(R.id.activitys);
-        viewScheduleButton = findViewById(R.id.btn_view_schedule);
+        setting = findViewById(R.id.nav_settings);
+        textView = findViewById(R.id.username_text);
+        buttonActivity = findViewById(R.id.nav_goals);
+        mood_container = findViewById(R.id.mood_container);
+        TextView dateTextView = findViewById(R.id.date_text);
+        String currentDate = new SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault()).format(new Date());
+        dateTextView.setText(currentDate);
+
+        stepCountTextView = findViewById(R.id.stepCountTextView);
 
         if (user == null) {
             loginView();
         } else {
-            textView.setText(user.getEmail());
+            textView.setText(user.getDisplayName());
         }
 
-        buttonLogout.setOnClickListener(new View.OnClickListener() {
+        setting.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                FirebaseAuth.getInstance().signOut();
-                loginView();
+
+                Intent intent = new Intent(MainActivity.this, Settings.class);
+                startActivity(intent);
+                finish();
             }
         });
 
         buttonActivity.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent intent = new Intent(getApplicationContext(), ActivityPage.class);
+                Intent intent = new Intent(getApplicationContext(), UserActivityHabbit.class);
                 startActivity(intent);
                 finish();
             }
         });
 
-        viewScheduleButton.setOnClickListener(v -> {
-            if (isScheduleFragmentVisible) {
-                getSupportFragmentManager().popBackStack();
-                viewScheduleButton.setText("View Schedule");
-            } else {
-                getSupportFragmentManager().beginTransaction()
-                        .replace(R.id.fragment_container, new ScheduleFragment())
-                        .addToBackStack(null)
-                        .commit();
-                viewScheduleButton.setText("Hide Schedule");
+        r_mood_button = findViewById(R.id.register_mood_button);
+        Calendar calendar = Calendar.getInstance();
+        int currentHour = calendar.get(Calendar.HOUR_OF_DAY);
+
+        if (currentHour >= MOOD_TIMER) {
+            mood_container.setVisibility(View.VISIBLE);
+        } else {
+            mood_container.setVisibility(View.GONE);
+        }
+
+        r_mood_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent intent = new Intent(getApplicationContext(), MoodHandler.class);
+                startActivity(intent);
+                finish();
             }
-            isScheduleFragmentVisible = !isScheduleFragmentVisible;
         });
+
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION)
+                != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.ACTIVITY_RECOGNITION},
+                    PERMISSION_REQUEST_ACTIVITY_RECOGNITION);
+        } else {
+            startStepCounterService();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == PERMISSION_REQUEST_ACTIVITY_RECOGNITION) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                startStepCounterService();
+            } else {
+                Toast.makeText(this, "Permission denied!", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private void startStepCounterService() {
+        Intent serviceIntent = new Intent(this, StepCounterService.class);
+        startService(serviceIntent);
+
+        bindService(serviceIntent, connection, Context.BIND_AUTO_CREATE);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION)
+                == PackageManager.PERMISSION_GRANTED) {
+            Intent intent = new Intent(this, StepCounterService.class);
+            bindService(intent, connection, Context.BIND_AUTO_CREATE);
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (bound) {
+            unbindService(connection);
+            bound = false;
+        }
+    }
+
+    private void updateStepCount() {
+        if (bound) {
+            int stepCount = stepCounterService.getStepsTaken();
+            stepCountTextView.setText("Steps: " + stepCount);
+        }
     }
 
     private void loginView() {

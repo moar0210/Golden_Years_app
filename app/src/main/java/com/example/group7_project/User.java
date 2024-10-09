@@ -9,7 +9,8 @@ public class User {
     public String gender;
     public String country;
 
-    // (Required)
+
+
     public User() {}
 
     public User(String name, String email, String password, String phoneNum, String birthDate, String gender, String country) {
@@ -20,5 +21,9 @@ public class User {
         this.birthDate = birthDate;
         this.gender = gender;
         this.country = country;
+    }
+
+    public String getName() {
+        return name;
     }
 }

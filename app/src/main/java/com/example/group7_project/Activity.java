@@ -2,18 +2,20 @@ package com.example.group7_project;
 
 public class Activity {
     private String category;
+    private String commonId;
     private String date;
     private boolean done;
     private String name;
     private int points;
-    private String repetition;
+    private int repetition;
     private long timestamp;
 
     // Required empty constructor for Firebase
     public Activity() {}
 
-    public Activity(String category, String date, boolean done, String name, int points, String repetition, long timestamp) {
+    public Activity(String category, String commonId, String date, boolean done, String name, int points, int repetition, long timestamp) {
         this.category = category;
+        this.commonId = commonId;
         this.date = date;
         this.done = done;
         this.name = name;
@@ -26,6 +28,8 @@ public class Activity {
     public String getCategory() {
         return category;
     }
+
+    public String getCommonId() { return commonId; }
 
     public String getDate() {
         return date;
@@ -43,7 +47,7 @@ public class Activity {
         return points;
     }
 
-    public String getRepetition() {
+    public int getRepetition() {
         return repetition;
     }
 

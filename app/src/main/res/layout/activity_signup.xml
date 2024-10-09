@@ -1,120 +1,121 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:orientation="vertical"
+    android:gravity="center"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@android:color/white"
     tools:context=".SignupActivity">
 
-    <LinearLayout
+    <ImageView
+        android:id="@+id/back_button"
+        android:layout_width="36dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:src="@drawable/arrowleft" />
+
+    <ImageView
+        android:id="@+id/logoIcon"
+        android:layout_width="200dp"
+        android:layout_height="200dp"
+        android:src="@drawable/logon"
+        android:contentDescription="@string/logoDescription"
+        android:layout_gravity="center"
+        android:layout_marginBottom="0dp" />
+
+    <!-- TextInput for Name -->
+    <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="start">
+        android:layout_margin="8dp"
+        android:maxWidth="488dp"
+        android:hint="@string/firstname">
 
-        <Button
-            android:id="@+id/back_button"
-            android:layout_width="wrap_content"
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/name"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Back"
-            android:layout_margin="16dp" />
-
-    </LinearLayout>
-
-    <TextView
-        android:text="@string/sign_up"
-        android:textSize="25sp"
-        android:textStyle="bold"
-        android:gravity="center"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"/>
+            android:padding="12dp" />
+    </com.google.android.material.textfield.TextInputLayout>
 
     <!-- TextInput for Email -->
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:layout_margin="8dp"
+        android:maxWidth="488dp"
+        android:hint="@string/email">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/email"
-            android:hint="@string/email"
-            android:padding="8dp"
-            android:layout_margin="8dp"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:inputType="textEmailAddress" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <!-- TextInput for Password -->
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:layout_margin="8dp"
+        android:maxWidth="488dp"
+        android:hint="@string/password"
+        app:passwordToggleEnabled="true">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/password"
-            android:hint="@string/password"
-            android:padding="8dp"
-            android:layout_margin="8dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:padding="12dp"
             android:inputType="textPassword" />
-
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <!-- TextInput for Name -->
-    <com.google.android.material.textfield.TextInputLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/name"
-            android:hint="@string/firstname"
-            android:padding="8dp"
-            android:layout_margin="8dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
     </com.google.android.material.textfield.TextInputLayout>
 
     <!-- TextInput for Phone Number -->
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:layout_margin="8dp"
+        android:maxWidth="488dp"
+        android:hint="@string/phone_number">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/phone_num"
-            android:hint="@string/phone_number"
-            android:padding="8dp"
-            android:layout_margin="8dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:padding="12dp"
             android:inputType="phone"
             android:digits="0123456789" />
-
     </com.google.android.material.textfield.TextInputLayout>
 
     <!-- TextInput for Birth Date -->
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:layout_margin="8dp"
+        android:maxWidth="488dp"
+        android:hint="@string/birthdate">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/birth_date"
-            android:hint="@string/birthdate"
-            android:padding="8dp"
-            android:focusable="false"
-            android:layout_margin="8dp"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
+            android:layout_height="wrap_content"
+            android:padding="12dp"
+            android:focusable="false" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <!-- TextInput for Country -->
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:layout_margin="8dp"
+        android:maxWidth="488dp"
+        android:hint="@string/country">
 
         <AutoCompleteTextView
             android:id="@+id/country_autocomplete"
@@ -124,7 +125,6 @@
             android:hint="@string/country"
             android:text="Sweden"
             android:inputType="none" />
-
     </com.google.android.material.textfield.TextInputLayout>
 
     <!-- RadioGroup for Gender -->
@@ -138,46 +138,42 @@
             android:id="@+id/radio_male"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/male" />
+            android:text="@string/male"
+            android:textSize="20sp"
+            android:padding="8dp" />
 
         <RadioButton
             android:id="@+id/radio_female"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/female" />
+            android:text="@string/female"
+            android:textSize="20sp"
+            android:padding="8dp" />
 
         <RadioButton
             android:id="@+id/radio_other"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Other" />
-
+            android:text="@string/other"
+            android:textSize="20sp"
+            android:padding="8dp" />
     </RadioGroup>
 
     <!-- Sign Up Button -->
-    <LinearLayout
-        android:layout_width="match_parent"
+    <Button
+        android:id="@+id/button_signup"
+        android:text="@string/sign_up"
+        android:textColor="@android:color/white"
+        android:layout_width="300dp"
         android:layout_height="wrap_content"
-        android:gravity="center">
-
-        <Button
-            android:text="@string/signup_button"
-            android:id="@+id/button_signup"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-
-    </LinearLayout>
-
-    <!-- Uncomment this if needed -->
-    <!--
-    <TextView
-        android:id="@+id/loginNow"
-        android:text="@string/click_here_to_login_now"
-        android:gravity="center"
+        android:background="@color/customButtonColor"
+        android:padding="14dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginTop="8dp"
         android:textStyle="bold"
-        android:layout_margin="10dp"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
-    -->
+        android:elevation="4dp"
+        android:layout_gravity="center"
+        android:contentDescription="@string/login_button_description" />
 
 </LinearLayout>

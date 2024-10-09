@@ -18,6 +18,16 @@
         android:layout_marginBottom="16dp"
         android:layout_marginTop="80dp"/>
 
+
+    <TextView
+        android:id="@+id/daily_points"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Total points today: 0"
+        android:textSize="18sp"
+        android:layout_gravity="center"
+        android:paddingBottom="100dp" />
+
     <Button
         android:id="@+id/logout"
         android:text="Log out"

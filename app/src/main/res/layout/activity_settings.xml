@@ -18,6 +18,8 @@
         android:id="@+id/text_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginTop="10dp"
         android:text="Change text size"
         android:textSize="20sp" />
 
@@ -25,7 +27,9 @@
         android:id="@+id/radio_textsize"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:layout_marginBottom="10dp"
+        android:layout_gravity="center">
 
         <RadioButton
             android:id="@+id/radio_standard"
@@ -49,5 +53,7 @@
         android:id="@+id/button_logout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_margin="20dp"
+        android:layout_gravity="center"
         android:text="Logout" />
 </LinearLayout>

@@ -14,7 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
 
-public class Settings extends AppCompatActivity {
+public class Settings extends BaseActivity {
 
     static final int DEFAULT_SIZE = 20;
     static final int LARGE_SIZE = 25;

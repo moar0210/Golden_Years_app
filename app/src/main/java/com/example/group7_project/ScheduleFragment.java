@@ -33,6 +33,9 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Calendar;
 import java.util.Locale;
+import java.util.ArrayList;
+import java.util.List;
+import androidx.core.util.Pair;
 
 public class ScheduleFragment extends Fragment {
 
@@ -161,32 +164,14 @@ public class ScheduleFragment extends Fragment {
     }
 
     private void handleActivityRepetitions(Activity activity, String activityKey) {
-        // Get the date string (due date) from the activity
-        String dueDateString = activity.getDate();  // This is the actual due date (YYYY-MM-DD)
-
+        String dueDateString = activity.getDate();  // Actual due date (YYYY-MM-DD)
         try {
-            // Parse the due date string into a LocalDate object
             LocalDate activityDate = LocalDate.parse(dueDateString, DateTimeFormatter.ofPattern("yyyy-MM-dd"));
 
-            // Handle repetition if the activity repeats daily
-            int repetition = activity.getRepetition();
-
-            if (repetition == 1) {
-                // Generate daily repetitions for 90 days (3 months)
-                for (int i = 0; i < 90; i++) {
-                    LocalDate repeatedDate = activityDate.plusDays(i);  // Add days for each repetition
-
-                    // Check if this repeated date is in the current week
-                    if (isDateInCurrentWeek(repeatedDate)) {
-                        // Show the activity on the correct day of the week
-                        addActivityToDay(activity, repeatedDate.getDayOfWeek().getValue(), activityKey);
-                    }
-                }
-            } else {
-                // Handle non-repetitive activities
-                if (isDateInCurrentWeek(activityDate)) {
-                    addActivityToDay(activity, activityDate.getDayOfWeek().getValue(), activityKey);  // Show on the correct day
-                }
+            // Check if this activity's date is in the current week
+            if (isDateInCurrentWeek(activityDate)) {
+                // Show the activity on the correct day of the week
+                addActivityToDay(activity, activityDate.getDayOfWeek().getValue(), activityKey);
             }
         } catch (DateTimeParseException e) {
             Log.e(TAG, "Error parsing due date: " + dueDateString, e);
@@ -210,32 +195,15 @@ public class ScheduleFragment extends Fragment {
 
         LinearLayout dayLayout = null;
 
-        // Correctly map the day of the week
         switch (dayOfWeek) {
-            case 1:  // 1 = Monday in Java's DayOfWeek
-                dayLayout = layoutMonday;
-                break;
-            case 2:  // 2 = Tuesday
-                dayLayout = layoutTuesday;
-                break;
-            case 3:  // 3 = Wednesday
-                dayLayout = layoutWednesday;
-                break;
-            case 4:  // 4 = Thursday
-                dayLayout = layoutThursday;
-                break;
-            case 5:  // 5 = Friday
-                dayLayout = layoutFriday;
-                break;
-            case 6:  // 6 = Saturday
-                dayLayout = layoutSaturday;
-                break;
-            case 7:  // 7 = Sunday
-                dayLayout = layoutSunday;
-                break;
-            default:
-                Log.e(TAG, "Invalid day of the week: " + dayOfWeek);
-                break;
+            case 1: dayLayout = layoutMonday; break;
+            case 2: dayLayout = layoutTuesday; break;
+            case 3: dayLayout = layoutWednesday; break;
+            case 4: dayLayout = layoutThursday; break;
+            case 5: dayLayout = layoutFriday; break;
+            case 6: dayLayout = layoutSaturday; break;
+            case 7: dayLayout = layoutSunday; break;
+            default: Log.e(TAG, "Invalid day of the week: " + dayOfWeek); break;
         }
 
         if (dayLayout != null) {
@@ -248,20 +216,23 @@ public class ScheduleFragment extends Fragment {
 
         AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
         builder.setTitle("Options for " + activity.getName())
-                .setItems(new CharSequence[]{markOption, "Remove", "Move to another day"}, (dialog, which) -> {
+                .setItems(new CharSequence[]{markOption, "Remove", "Move to another day", "Change Repetition"}, (dialog, which) -> {
                     switch (which) {
                         case 0:
                             if (activity.isDone()) {
-                                markAsUndone(activityKey);  // Mark as undone
+                                markAsUndone(activityKey);
                             } else {
-                                markAsDone(activityKey);    // Mark as done
+                                markAsDone(activityKey);
                             }
                             break;
-                        case 1: // Handle Remove
+                        case 1:
                             removeActivity(activityKey);
                             break;
-                        case 2: // Handle Move to another day
+                        case 2:
                             moveActivityToAnotherDay(activity, activityKey);
+                            break;
+                        case 3:
+                            changeActivityRepetition(activity);
                             break;
                     }
                 })
@@ -270,6 +241,99 @@ public class ScheduleFragment extends Fragment {
                 .show();
     }
 
+    private void changeActivityRepetition(Activity activity) {
+        CharSequence[] repetitionOptions = {"Once", "Weekly", "Biweekly", "Monthly", "Daily"};
+        int[] repetitionValues = {0, 1, 2, 4, 7};
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+        builder.setTitle("Change Repetition")
+                .setItems(repetitionOptions, (dialog, which) -> {
+                    int newRepetition = repetitionValues[which];
+                    updateRepetitionForCommonId(activity.getCommonId(), newRepetition);
+                })
+                .setNegativeButton("Cancel", null)
+                .create()
+                .show();
+    }
+
+    private void updateRepetitionForCommonId(String commonid, int newRepetition) {
+        activitiesRef.orderByChild("commonid").equalTo(commonid)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                        List<Pair<String, Activity>> activitiesList = new ArrayList<>();
+                        for (DataSnapshot activitySnapshot : dataSnapshot.getChildren()) {
+                            String key = activitySnapshot.getKey();
+                            Activity activity = activitySnapshot.getValue(Activity.class);
+                            activitiesList.add(new Pair<>(key, activity));
+                        }
+
+                        regenerateActivities(activitiesList, newRepetition);
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError databaseError) {
+                        Log.e(TAG, "Failed to update repetition: " + databaseError.getMessage());
+                        Toast.makeText(getContext(), "Failed to update repetition", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void regenerateActivities(List<Pair<String, Activity>> activitiesList, int newRepetition) {
+        LocalDate today = LocalDate.now();
+
+        for (Pair<String, Activity> pair : activitiesList) {
+            String key = pair.first;
+            Activity activity = pair.second;
+
+            LocalDate activityDate = LocalDate.parse(activity.getDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+
+            if (activityDate.isAfter(today)) {
+                activitiesRef.child(key).removeValue();
+            } else {
+                activitiesRef.child(key).child("repetition").setValue(newRepetition);
+            }
+        }
+
+        LocalDate nextDate = today;
+        int interval = getRepetitionInterval(newRepetition);
+
+        if (interval == Integer.MAX_VALUE) {
+            return;
+        }
+
+        for (int i = 1; i <= 90; i++) {
+            LocalDate newDate = nextDate.plusDays(i * interval);
+            Activity newActivity = new Activity();
+            newActivity.setName(activitiesList.get(0).second.getName());
+            newActivity.setDate(newDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+            newActivity.setRepetition(newRepetition);
+            newActivity.setCommonId(activitiesList.get(0).second.getCommonId());
+            newActivity.setDone(false);
+
+            activitiesRef.push().setValue(newActivity);
+        }
+
+        Toast.makeText(getContext(), "Repetition updated", Toast.LENGTH_SHORT).show();
+        loadActivities();
+    }
+
+    private int getRepetitionInterval(int repetitionCode) {
+        switch (repetitionCode) {
+            case 7: return 1;
+            case 1: return 7;
+            case 2: return 14;
+            case 4: return 30;
+            case 0: default: return Integer.MAX_VALUE;
+        }
+    }
+
+    private boolean isDateInCurrentWeek(LocalDate activityDate) {
+        LocalDate startOfWeek = currentWeekCalendar.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().with(DayOfWeek.MONDAY);
+        LocalDate endOfWeek = startOfWeek.plusDays(6);
+
+        return !activityDate.isBefore(startOfWeek) && !activityDate.isAfter(endOfWeek);
+    }
 
     private void markAsDone(String activityKey) {
         activitiesRef.child(activityKey).child("done").setValue(true)
@@ -284,7 +348,7 @@ public class ScheduleFragment extends Fragment {
         activitiesRef.child(activityKey).child("done").setValue(false)
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(getContext(), "Marked as undone", Toast.LENGTH_SHORT).show();
-                    loadActivities();  // Refresh the page after marking as undone
+                    loadActivities();
                 })
                 .addOnFailureListener(e -> Toast.makeText(getContext(), "Failed to mark as undone", Toast.LENGTH_SHORT).show());
     }
@@ -317,14 +381,5 @@ public class ScheduleFragment extends Fragment {
         }, year, month, day);
 
         datePickerDialog.show();
-    }
-
-    private boolean isDateInCurrentWeek(LocalDate activityDate) {
-        // Get start and end of the current week (from Monday to Sunday)
-        LocalDate startOfWeek = currentWeekCalendar.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().with(DayOfWeek.MONDAY);
-        LocalDate endOfWeek = startOfWeek.plusDays(6);
-
-        // Return true if the activity's due date falls within the current week
-        return !activityDate.isBefore(startOfWeek) && !activityDate.isAfter(endOfWeek);
     }
 }

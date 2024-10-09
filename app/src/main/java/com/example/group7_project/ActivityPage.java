@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-public class ActivityPage extends AppCompatActivity {
+public class ActivityPage extends BaseActivity {
     DatabaseReference activitiesRef;
     FirebaseDatabase database;
     FirebaseAuth mAuth;

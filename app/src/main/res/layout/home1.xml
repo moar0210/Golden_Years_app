@@ -51,6 +51,11 @@
             android:layout_alignParentTop="true"
             android:src="@drawable/bell2" />
     </RelativeLayout>
+    <TextView
+        android:id="@+id/stepCountTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
 
     <!-- Scrollable Content Section -->
     <ScrollView
@@ -131,7 +136,6 @@
                 android:background="#f7e0e0"
                 android:layout_marginTop="8dp">
 
-                <!-- Goal 1 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -187,7 +191,6 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Navigation Bar -->
     <LinearLayout
         android:id="@+id/navigation_bar"
         android:layout_width="match_parent"
@@ -205,8 +208,8 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:src="@drawable/homeicon"
-            android:background="#D3D3D3" />
+            android:background="#D3D3D3"
+            android:src="@drawable/homeicon" />
 
 
         <ImageView

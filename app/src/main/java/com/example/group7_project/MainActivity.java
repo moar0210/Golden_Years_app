@@ -1,47 +1,65 @@
 package com.example.group7_project;
 
+import android.Manifest;
+import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.content.ServiceConnection;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
-
-import androidx.activity.EdgeToEdge;
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
-import android.util.Log;
+import android.os.IBinder;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
-import java.util.TimeZone;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends BaseActivity {
 
     static final int MOOD_TIMER = 17;
 
     ImageView setting;
     FirebaseAuth auth;
     FirebaseUser user;
-    TextView textView, todayspoints;
+    TextView textView;
     Button r_mood_button;
     LinearLayout mood_container;
     ImageView buttonActivity;
+
+    StepCounterService stepCounterService;
+    boolean bound = false;
+    TextView stepCountTextView;
+
+    private static final int PERMISSION_REQUEST_ACTIVITY_RECOGNITION = 1;
+
+    private ServiceConnection connection = new ServiceConnection() {
+        @Override
+        public void onServiceConnected(ComponentName className, IBinder service) {
+            StepCounterService.LocalBinder binder = (StepCounterService.LocalBinder) service;
+            stepCounterService = binder.getService();
+            bound = true;
+            updateStepCount();
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName arg0) {
+            bound = false;
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,21 +75,20 @@ public class MainActivity extends AppCompatActivity {
         TextView dateTextView = findViewById(R.id.date_text);
         String currentDate = new SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault()).format(new Date());
         dateTextView.setText(currentDate);
-        todayspoints  = findViewById(R.id.todays_points);
 
-        if(user == null){
+        stepCountTextView = findViewById(R.id.stepCountTextView);
+
+        if (user == null) {
             loginView();
-        }
-        else{
+        } else {
             textView.setText(user.getDisplayName());
         }
-        getDailyPoints();
 
         setting.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
 
-                Intent intent = new Intent(MainActivity.this, Setting.class);
+                Intent intent = new Intent(MainActivity.this, Settings.class);
                 startActivity(intent);
                 finish();
             }
@@ -100,84 +117,69 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onClick(View view) {
                 Intent intent = new Intent(getApplicationContext(), MoodHandler.class);
-
                 startActivity(intent);
                 finish();
             }
         });
+
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION)
+                != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.ACTIVITY_RECOGNITION},
+                    PERMISSION_REQUEST_ACTIVITY_RECOGNITION);
+        } else {
+            startStepCounterService();
+        }
     }
 
-    private void loginView(){
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == PERMISSION_REQUEST_ACTIVITY_RECOGNITION) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                startStepCounterService();
+            } else {
+                Toast.makeText(this, "Permission denied!", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private void startStepCounterService() {
+        Intent serviceIntent = new Intent(this, StepCounterService.class);
+        startService(serviceIntent);
+
+        bindService(serviceIntent, connection, Context.BIND_AUTO_CREATE);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION)
+                == PackageManager.PERMISSION_GRANTED) {
+            Intent intent = new Intent(this, StepCounterService.class);
+            bindService(intent, connection, Context.BIND_AUTO_CREATE);
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (bound) {
+            unbindService(connection);
+            bound = false;
+        }
+    }
+
+    private void updateStepCount() {
+        if (bound) {
+            int stepCount = stepCounterService.getStepsTaken();
+            stepCountTextView.setText("Steps: " + stepCount);
+        }
+    }
+
+    private void loginView() {
         Intent intent = new Intent(getApplicationContext(), LoginActivity.class);
         startActivity(intent);
         finish();
-    }
-
-    private void getDailyPoints() {
-        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
-        if (currentUser == null) {
-            Log.d("Firebase", "No current user logged in");
-            return;
-        }
-
-        Log.d("Firebase", "getDailyPoints method started");
-        String userId = currentUser.getUid();
-        DatabaseReference activitiesRef = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app")
-                .getReference("activities").child(userId);
-
-        activitiesRef.addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (!snapshot.exists()) {
-                    Log.d("Firebase", "No activities found for user");
-                    todayspoints.setText("Total points today: 0");
-                    return;
-                }
-
-                int totalPoints = 0;
-                for (DataSnapshot activitySnapshot : snapshot.getChildren()) {
-                    Log.d("Firebase", "Activity snapshot: " + activitySnapshot.getKey());
-
-                    UserActivity activity = activitySnapshot.getValue(UserActivity.class);
-                    if (activity == null) {
-                        Log.w("Firebase", "Failed to parse activity data");
-                        continue;
-                    }
-
-                    Log.d("Firebase", "Activity data: " + activity);
-
-                    long timestamp = activity.getTimestamp();
-                    if (isToday(timestamp)) {
-                        totalPoints += activity.getPoints();
-                    }
-                }
-
-                Log.d("Firebase", "Total points today: " + totalPoints);
-                todayspoints.setText("Total points today: " + totalPoints);
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                Log.e("Firebase", "Error reading activities", error.toException());
-                todayspoints.setText("Error loading points");
-            }
-        });
-    }
-
-    private boolean isToday(long timestamp) {
-        TimeZone timeZone = TimeZone.getDefault();
-
-        Calendar utcCalendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
-        Calendar localCalendar = Calendar.getInstance(timeZone);
-
-        utcCalendar.set(Calendar.HOUR_OF_DAY, 0);
-        utcCalendar.set(Calendar.MINUTE, 0);
-        utcCalendar.set(Calendar.SECOND, 0);
-        utcCalendar.set(Calendar.MILLISECOND, 0);
-
-        long startOfDay = utcCalendar.getTimeInMillis() + timeZone.getOffset(utcCalendar.getTimeInMillis());
-        long endOfDay = startOfDay + (24 * 60 * 60 * 1000) - 1;
-
-        return timestamp >= startOfDay && timestamp <= endOfDay;
     }
 }

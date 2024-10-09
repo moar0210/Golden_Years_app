@@ -34,6 +34,12 @@ public class UserActivityHabbit extends BaseActivity {
             loginView();
         }
 
+        if (savedInstanceState == null) {
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.fragment_container, new ScheduleFragment())
+                    .commit();
+        }
+
 
         getStartedButton.setOnClickListener(new View.OnClickListener() {
             @Override

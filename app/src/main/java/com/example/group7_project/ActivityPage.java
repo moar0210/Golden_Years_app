@@ -186,10 +186,22 @@ public class ActivityPage extends BaseActivity {
 
             activityDataList.add(activityData);
 
-            if (repetition > 0) {
-                currentDate = currentDate.plusDays(1);
-            } else {
-                break;
+            switch (repetition) {
+                case 7:
+                    currentDate = currentDate.plusDays(1);
+                    break;
+                case 1:
+                    currentDate = currentDate.plusWeeks(1);
+                    break;
+                case 2:
+                    currentDate = currentDate.plusWeeks(2);
+                    break;
+                case 4:
+                    currentDate = currentDate.plusMonths(1);
+                    break;
+                default:
+                    currentDate = endDate.plusDays(1);
+                    break;
             }
         }
 

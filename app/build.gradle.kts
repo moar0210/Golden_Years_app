@@ -66,12 +66,15 @@ dependencies {
     implementation("com.google.firebase:firebase-database")
     implementation(libs.firebase.inappmessaging)
 
+    implementation ("androidx.recyclerview:recyclerview:1.2.1")
+
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.navigation.fragment)
     implementation(libs.androidx.navigation.ui)
+    implementation(libs.androidx.recyclerview)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

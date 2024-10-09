@@ -1,4 +1,4 @@
-
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -26,9 +26,9 @@
         android:src="@drawable/logon"
         android:contentDescription="@string/logoDescription"
         android:layout_gravity="center"
-        android:layout_marginBottom="0dp"
-        />
+        android:layout_marginBottom="0dp" />
 
+    <!-- TextInput for Name -->
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -43,6 +43,7 @@
             android:padding="12dp" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <!-- TextInput for Email -->
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -58,6 +59,7 @@
             android:inputType="textEmailAddress" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <!-- TextInput for Password -->
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -74,6 +76,7 @@
             android:inputType="textPassword" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <!-- TextInput for Phone Number -->
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -90,6 +93,7 @@
             android:digits="0123456789" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <!-- TextInput for Birth Date -->
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -105,6 +109,7 @@
             android:focusable="false" />
     </com.google.android.material.textfield.TextInputLayout>
 
+    <!-- TextInput for Country -->
     <com.google.android.material.textfield.TextInputLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -113,18 +118,19 @@
         android:hint="@string/country">
 
         <AutoCompleteTextView
-            android:id="@+id/country"
+            android:id="@+id/country_autocomplete"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="12dp"
+            android:hint="@string/country"
             android:text="Sweden"
             android:inputType="none" />
     </com.google.android.material.textfield.TextInputLayout>
 
-
+    <!-- RadioGroup for Gender -->
     <RadioGroup
-        android:id="@+id/radio_roup_gender"
-        android:layout_width="wrap_content"
+        android:id="@+id/radio_group_gender"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
@@ -153,9 +159,7 @@
             android:padding="8dp" />
     </RadioGroup>
 
-
-
-
+    <!-- Sign Up Button -->
     <Button
         android:id="@+id/button_signup"
         android:text="@string/sign_up"
@@ -170,13 +174,6 @@
         android:textStyle="bold"
         android:elevation="4dp"
         android:layout_gravity="center"
-        android:contentDescription="@string/login_button_description"/>
-
+        android:contentDescription="@string/login_button_description" />
 
 </LinearLayout>
-
-
-
-
-
-

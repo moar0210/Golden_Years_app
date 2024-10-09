@@ -22,7 +22,7 @@ public class Settings extends BaseActivity {
     RadioGroup radioTextSize;
     TextView textView;
     Button buttonLogout;
-    ImageView buttonBack;
+    ImageView buttonBack, buttonActivity, buttonHome;
     int newSize;
 
     @Override
@@ -35,9 +35,7 @@ public class Settings extends BaseActivity {
 
             @Override
             public void onClick(View view) {
-                Intent intent = new Intent(getApplicationContext(), MainActivity.class);
-                startActivity(intent);
-                finish();
+                mainViev();
             }
         });
 
@@ -76,6 +74,24 @@ public class Settings extends BaseActivity {
                 finish();
             }
         });
+
+        buttonActivity = findViewById(R.id.nav_goals);
+        buttonActivity.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent intent = new Intent(getApplicationContext(), UserActivityHabbit.class);
+                startActivity(intent);
+                finish();
+            }
+        });
+
+        buttonHome = findViewById(R.id.nav_home);
+        buttonHome.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                mainViev();
+            }
+        });
     }
 
     private void updateRadioButtonState(int savedTextSize) {
@@ -84,5 +100,11 @@ public class Settings extends BaseActivity {
         } else if (savedTextSize == LARGE_SIZE) {
             radioTextSize.check(R.id.radio_bigger_text);
         }
+    }
+
+    private void mainViev(){
+        Intent intent = new Intent(getApplicationContext(), MainActivity.class);
+        startActivity(intent);
+        finish();
     }
 }

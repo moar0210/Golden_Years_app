@@ -46,7 +46,6 @@
         android:hint="@string/select_date"
         android:inputType="date" />
 
-    <!--Styling in a Radiogroup with layout is not allowed, does not work at all. -->
     <TextView
         android:id="@+id/repetition_label"
         android:layout_width="wrap_content"

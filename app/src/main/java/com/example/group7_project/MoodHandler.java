@@ -171,20 +171,16 @@ public class MoodHandler extends AppCompatActivity {
             moodEnteredToday(new IDataCallBack() {
                 @Override
                 public void onDataExists(boolean enteredToday) {
-                    if (!enteredToday) {
-                        String uID = currentUser.getUid();
-                        long timestamp = System.currentTimeMillis();
-                        DatabaseReference databaseRef = database.getReference("moods/" + uID + "/" + timestamp + "/mood");
-                        databaseRef.setValue(mood).addOnCompleteListener(task -> {
-                            if (task.isSuccessful()) {
-                                Toast.makeText(MoodHandler.this, "Mood saved successfully", Toast.LENGTH_SHORT).show();
-                            } else {
-                                Toast.makeText(MoodHandler.this, "Failed to save mood", Toast.LENGTH_SHORT).show();
-                            }
-                        });
-                    } else {
-                        Toast.makeText(MoodHandler.this, "Mood already registered today", Toast.LENGTH_SHORT).show();
-                    }
+                    String uID = currentUser.getUid();
+                    long timestamp = System.currentTimeMillis();
+                    DatabaseReference databaseRef = database.getReference("moods/" + uID + "/" + getStartOfDay(timestamp) + "/" + timestamp + "/mood");
+                    databaseRef.setValue(mood).addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            Toast.makeText(MoodHandler.this, "Mood saved successfully", Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(MoodHandler.this, "Failed to save mood", Toast.LENGTH_SHORT).show();
+                        }
+                    });
                 }
                 @Override
                 public void onError(String errorMessage) {

@@ -168,9 +168,7 @@ public class ScheduleFragment extends Fragment {
         try {
             LocalDate activityDate = LocalDate.parse(dueDateString, DateTimeFormatter.ofPattern("yyyy-MM-dd"));
 
-            // Check if this activity's date is in the current week
             if (isDateInCurrentWeek(activityDate)) {
-                // Show the activity on the correct day of the week
                 addActivityToDay(activity, activityDate.getDayOfWeek().getValue(), activityKey);
             }
         } catch (DateTimeParseException e) {
@@ -179,7 +177,6 @@ public class ScheduleFragment extends Fragment {
     }
 
     private void addActivityToDay(Activity activity, int dayOfWeek, String activityKey) {
-        // Log the day of the week being calculated
         Log.d(TAG, "Adding activity to day: " + dayOfWeek);
 
         TextView activityView = new TextView(getContext());
@@ -256,8 +253,8 @@ public class ScheduleFragment extends Fragment {
                 .show();
     }
 
-    private void updateRepetitionForCommonId(String commonid, int newRepetition) {
-        activitiesRef.orderByChild("commonid").equalTo(commonid)
+    private void updateRepetitionForCommonId(String commonId, int newRepetition) {
+        activitiesRef.orderByChild("commonId").equalTo(commonId)
                 .addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
@@ -295,23 +292,25 @@ public class ScheduleFragment extends Fragment {
             }
         }
 
-        LocalDate nextDate = today;
         int interval = getRepetitionInterval(newRepetition);
 
         if (interval == Integer.MAX_VALUE) {
             return;
         }
 
-        for (int i = 1; i <= 90; i++) {
-            LocalDate newDate = nextDate.plusDays(i * interval);
+        LocalDate date = today.plusDays(interval);
+
+        while (!date.isAfter(today.plusDays(90))) {
             Activity newActivity = new Activity();
             newActivity.setName(activitiesList.get(0).second.getName());
-            newActivity.setDate(newDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+            newActivity.setDate(date.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
             newActivity.setRepetition(newRepetition);
             newActivity.setCommonId(activitiesList.get(0).second.getCommonId());
             newActivity.setDone(false);
 
             activitiesRef.push().setValue(newActivity);
+
+            date = date.plusDays(interval);
         }
 
         Toast.makeText(getContext(), "Repetition updated", Toast.LENGTH_SHORT).show();

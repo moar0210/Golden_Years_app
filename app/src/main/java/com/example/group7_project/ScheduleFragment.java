@@ -285,16 +285,24 @@ public class ScheduleFragment extends Fragment {
 
     private void regenerateActivities(List<Pair<String, Activity>> activitiesList, int newRepetition) {
         LocalDate today = LocalDate.now();
-        LocalDate originalDate = LocalDate.parse(activitiesList.get(0).second.getDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+
+        boolean hasTodayActivity = false;
 
         for (Pair<String, Activity> pair : activitiesList) {
             String key = pair.first;
             Activity activity = pair.second;
             LocalDate activityDate = LocalDate.parse(activity.getDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
 
-            if (!activityDate.isEqual(originalDate)) {
+            if (activityDate.isAfter(today)) {
                 activitiesRef.child(key).removeValue();
+            } else if (activityDate.isBefore(today)) {
+                if (activity.isDone()) {
+                    activitiesRef.child(key).child("repetition").setValue(newRepetition);
+                } else {
+                    activitiesRef.child(key).removeValue();
+                }
             } else {
+                hasTodayActivity = true;
                 activitiesRef.child(key).child("repetition").setValue(newRepetition);
             }
         }
@@ -302,16 +310,29 @@ public class ScheduleFragment extends Fragment {
         int interval = getRepetitionInterval(newRepetition);
 
         if (interval == Integer.MAX_VALUE) {
+            if (!hasTodayActivity) {
+                // Create a new activity for today
+                Activity newActivity = new Activity();
+                newActivity.setName(activitiesList.get(0).second.getName());
+                newActivity.setDate(today.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+                newActivity.setRepetition(newRepetition);
+                newActivity.setCommonId(activitiesList.get(0).second.getCommonId());
+                newActivity.setDone(false);
+
+                activitiesRef.push().setValue(newActivity);
+            }
+
             Toast.makeText(getContext(), "Repetition updated", Toast.LENGTH_SHORT).show();
             loadActivities();
             return;
         }
 
-        LocalDate startDate = originalDate.isBefore(today) ? today : originalDate;
-        LocalDate date = startDate;
+        LocalDate date = today;
 
         while (!date.isAfter(today.plusDays(90))) {
-            if (!date.equals(originalDate)) {
+            if (date.equals(today) && hasTodayActivity) {
+                // Do not create a duplicate for today
+            } else {
                 Activity newActivity = new Activity();
                 newActivity.setName(activitiesList.get(0).second.getName());
                 newActivity.setDate(date.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
@@ -321,12 +342,16 @@ public class ScheduleFragment extends Fragment {
 
                 activitiesRef.push().setValue(newActivity);
             }
+
             date = date.plusDays(interval);
         }
 
         Toast.makeText(getContext(), "Repetition updated", Toast.LENGTH_SHORT).show();
         loadActivities();
     }
+
+
+
 
 
 

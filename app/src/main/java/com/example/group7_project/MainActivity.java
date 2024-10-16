@@ -104,15 +104,6 @@ public class MainActivity extends BaseActivity {
         });
 
         r_mood_button = findViewById(R.id.register_mood_button);
-        Calendar calendar = Calendar.getInstance();
-        int currentHour = calendar.get(Calendar.HOUR_OF_DAY);
-
-        if (currentHour >= MOOD_TIMER) {
-            mood_container.setVisibility(View.VISIBLE);
-        } else {
-            mood_container.setVisibility(View.GONE);
-        }
-
         r_mood_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

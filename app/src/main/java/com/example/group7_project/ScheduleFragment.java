@@ -186,6 +186,25 @@ public class ScheduleFragment extends Fragment {
         activityView.setText("\u2022 " + activity.getName());
         activityView.setPadding(16, 8, 16, 8);
 
+        activityView.setTextSize(18);
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, // Width
+                LinearLayout.LayoutParams.WRAP_CONTENT  // Height
+        );
+
+        // Set margins (in pixels)
+        int marginLeft = 0;   // Left margin
+        int marginTop = 16;     // Top margin
+        int marginRight = 0;  // Right margin
+        int marginBottom = 16;  // Bottom margin
+
+        // Apply the margins
+        layoutParams.setMargins(marginLeft, marginTop, marginRight, marginBottom);
+
+        // Set LayoutParams to the activityView
+        activityView.setLayoutParams(layoutParams);
+
+
         // strikethrough for done activities
         if (activity.isDone()) {
             activityView.setPaintFlags(activityView.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);

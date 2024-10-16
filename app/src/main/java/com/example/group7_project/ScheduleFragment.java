@@ -233,9 +233,16 @@ public class ScheduleFragment extends Fragment {
                             break;
                     }
                 })
-                .setNegativeButton("Cancel", null)
-                .create()
-                .show();
+                .setNegativeButton("Cancel", null);
+
+        AlertDialog dialog = builder.create();
+        dialog.setOnDismissListener(d -> {
+            new android.os.Handler().postDelayed(() -> {
+                loadActivities();
+            }, 2000);
+        });
+
+        dialog.show();
     }
 
     private void changeActivityRepetition(Activity activity) {
@@ -278,14 +285,14 @@ public class ScheduleFragment extends Fragment {
 
     private void regenerateActivities(List<Pair<String, Activity>> activitiesList, int newRepetition) {
         LocalDate today = LocalDate.now();
+        LocalDate originalDate = LocalDate.parse(activitiesList.get(0).second.getDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
 
         for (Pair<String, Activity> pair : activitiesList) {
             String key = pair.first;
             Activity activity = pair.second;
-
             LocalDate activityDate = LocalDate.parse(activity.getDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
 
-            if (activityDate.isAfter(today)) {
+            if (!activityDate.isEqual(originalDate)) {
                 activitiesRef.child(key).removeValue();
             } else {
                 activitiesRef.child(key).child("repetition").setValue(newRepetition);
@@ -295,27 +302,33 @@ public class ScheduleFragment extends Fragment {
         int interval = getRepetitionInterval(newRepetition);
 
         if (interval == Integer.MAX_VALUE) {
+            Toast.makeText(getContext(), "Repetition updated", Toast.LENGTH_SHORT).show();
+            loadActivities();
             return;
         }
 
-        LocalDate date = today.plusDays(interval);
+        LocalDate startDate = originalDate.isBefore(today) ? today : originalDate;
+        LocalDate date = startDate;
 
         while (!date.isAfter(today.plusDays(90))) {
-            Activity newActivity = new Activity();
-            newActivity.setName(activitiesList.get(0).second.getName());
-            newActivity.setDate(date.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
-            newActivity.setRepetition(newRepetition);
-            newActivity.setCommonId(activitiesList.get(0).second.getCommonId());
-            newActivity.setDone(false);
+            if (!date.equals(originalDate)) {
+                Activity newActivity = new Activity();
+                newActivity.setName(activitiesList.get(0).second.getName());
+                newActivity.setDate(date.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+                newActivity.setRepetition(newRepetition);
+                newActivity.setCommonId(activitiesList.get(0).second.getCommonId());
+                newActivity.setDone(false);
 
-            activitiesRef.push().setValue(newActivity);
-
+                activitiesRef.push().setValue(newActivity);
+            }
             date = date.plusDays(interval);
         }
 
         Toast.makeText(getContext(), "Repetition updated", Toast.LENGTH_SHORT).show();
         loadActivities();
     }
+
+
 
     private int getRepetitionInterval(int repetitionCode) {
         switch (repetitionCode) {

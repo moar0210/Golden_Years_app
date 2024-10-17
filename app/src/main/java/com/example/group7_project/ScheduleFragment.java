@@ -49,6 +49,7 @@ public class ScheduleFragment extends Fragment {
     private TextView tvWeekDateRange;
     private Button btnPreviousWeek, btnNextWeek, btnToday;
 
+
     private LinearLayout layoutMonday, layoutTuesday, layoutWednesday, layoutThursday, layoutFriday, layoutSaturday, layoutSunday;
 
     private static final String TAG = "ScheduleFragment";
@@ -101,7 +102,10 @@ public class ScheduleFragment extends Fragment {
             loadActivities();
         });
 
+
+
         loadActivities();
+
 
         return view;
     }

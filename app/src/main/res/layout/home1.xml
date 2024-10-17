@@ -6,6 +6,12 @@
     android:background="#E0F7F7">
 
     <!-- Greeting Section -->
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="E0F7FA" />
+
     <RelativeLayout
         android:id="@+id/greeting_section"
         android:layout_width="match_parent"
@@ -113,20 +119,6 @@
                 android:layout_marginLeft="9dp"
                 android:textSize="20sp"
                 android:textColor="#333333" />
-            <!--
-                        <TextView
-                            android:id="@+id/todays_points"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="16dp"
-                            android:background="#FFFFFF"
-                            android:elevation="4dp"
-                            android:gravity="center"
-                            android:padding="16dp"
-                            android:text="-"
-                            android:textColor="#333333"
-                            android:textSize="20sp" />
-                            -->
 
                         <LinearLayout
                             android:id="@+id/goals_list"
@@ -188,7 +180,32 @@
                                     android:padding="8dp" />
                             </LinearLayout>
                         </LinearLayout>
-                    </LinearLayout>
+                        <TextView
+                            android:id="@+id/upcoming_goals_text"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Upcoming Activities for the Next 7 Days"
+                            android:layout_marginTop="24dp"
+                            android:layout_marginLeft="9dp"
+                            android:textSize="18sp"
+                            android:textColor="#333333" />
+
+                        <LinearLayout
+                            android:id="@+id/upcoming_goals_layout"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:background="#E0F7FA"
+                            android:layout_marginTop="8dp"
+                            android:padding="16dp">
+                            <!-- Upcoming activities will be dynamically added here -->
+                        </LinearLayout>
+
+
+
+        </LinearLayout>
+
+
                 </ScrollView>
 
                 <LinearLayout
@@ -235,3 +252,18 @@
                 </LinearLayout>
 
             </RelativeLayout>
+
+    <!--
+                       <TextView
+                           android:id="@+id/todays_points"
+                           android:layout_width="match_parent"
+                           android:layout_height="wrap_content"
+                           android:layout_marginTop="16dp"
+                           android:background="#FFFFFF"
+                           android:elevation="4dp"
+                           android:gravity="center"
+                           android:padding="16dp"
+                           android:text="-"
+                           android:textColor="#333333"
+                           android:textSize="20sp" />
+                           -->

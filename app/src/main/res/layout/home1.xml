@@ -86,27 +86,31 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/mood_question"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginTop="16dp"
-                    android:text="How are you feeling right now?"
-                    android:textColor="#333333"
-                    android:textSize="18sp" />
 
                 <Button
                     android:id="@+id/register_mood_button"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_centerHorizontal="true"
-                    android:layout_marginTop="20dp"
+
                     android:backgroundTint="#FFFFFF"
                     android:paddingLeft="70dp"
                     android:paddingRight="70dp"
                     android:stateListAnimator="@null"
                     android:text="Register your mood now."
+                    android:textColor="#000000" />
+
+                <Button
+                    android:id="@+id/spon_activity_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerHorizontal="true"
+
+                    android:backgroundTint="#FFFFFF"
+                    android:paddingLeft="70dp"
+                    android:paddingRight="70dp"
+                    android:stateListAnimator="@null"
+                    android:text="Do a spontaneous activity now "
                     android:textColor="#000000" />
             </LinearLayout>
 

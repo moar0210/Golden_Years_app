@@ -246,7 +246,11 @@ public class ScheduleFragment extends Fragment {
                             }
                             break;
                         case 1:
-                            removeActivity(activityKey);
+                            if (activity.getRepetition() != 0) {
+                                showRemoveOptionsDialog(activityKey, activity);
+                            } else {
+                                removeActivity(activityKey);
+                            }
                             break;
                         case 2:
                             moveActivityToAnotherDay(activity, activityKey);
@@ -268,9 +272,48 @@ public class ScheduleFragment extends Fragment {
         dialog.show();
     }
 
+
+    private void showRemoveOptionsDialog(String activityKey, Activity activity) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+        builder.setTitle("Remove Activity")
+                .setMessage("Do you want to delete this instance or the entire series?")
+                .setPositiveButton("Entire Series", (dialog, which) -> {
+                    removeEntireSeries(activity.getCommonId());
+                })
+                .setNegativeButton("This Instance", (dialog, which) -> {
+                    removeActivity(activityKey);
+                })
+                .setNeutralButton("Cancel", null)
+                .create()
+                .show();
+    }
+
+    private void removeEntireSeries(String commonId) {
+        activitiesRef.orderByChild("commonId").equalTo(commonId)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                        for (DataSnapshot activitySnapshot : dataSnapshot.getChildren()) {
+                            String key = activitySnapshot.getKey();
+                            activitiesRef.child(key).removeValue();
+                        }
+                        Toast.makeText(getContext(), "Entire series removed", Toast.LENGTH_SHORT).show();
+                        loadActivities();
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError databaseError) {
+                        Log.e(TAG, "Failed to remove series: " + databaseError.getMessage());
+                        Toast.makeText(getContext(), "Failed to remove series", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+
+
     private void changeActivityRepetition(Activity activity) {
-        CharSequence[] repetitionOptions = {"Once", "Weekly", "Biweekly", "Monthly", "Daily"};
-        int[] repetitionValues = {0, 1, 2, 4, 7};
+        CharSequence[] repetitionOptions = {"Weekly", "Biweekly", "Monthly", "Daily"};
+        int[] repetitionValues = {1, 2, 4, 7};
 
         AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
         builder.setTitle("Change Repetition")
@@ -282,6 +325,8 @@ public class ScheduleFragment extends Fragment {
                 .create()
                 .show();
     }
+
+
 
     private void updateRepetitionForCommonId(String commonId, int newRepetition) {
         activitiesRef.orderByChild("commonId").equalTo(commonId)

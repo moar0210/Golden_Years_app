@@ -295,9 +295,17 @@ public class ScheduleFragment extends Fragment {
                     public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
                         for (DataSnapshot activitySnapshot : dataSnapshot.getChildren()) {
                             String key = activitySnapshot.getKey();
-                            activitiesRef.child(key).removeValue();
+                            Activity activity = activitySnapshot.getValue(Activity.class);
+
+                            if (activity != null) {
+                                if (activity.isDone()) {
+                                    activitiesRef.child(key).child("repetition").setValue(0);
+                                } else {
+                                    activitiesRef.child(key).removeValue();
+                                }
+                            }
                         }
-                        Toast.makeText(getContext(), "Entire series removed", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), "Series instances removed", Toast.LENGTH_SHORT).show();
                         loadActivities();
                     }
 
@@ -308,6 +316,7 @@ public class ScheduleFragment extends Fragment {
                     }
                 });
     }
+
 
 
 

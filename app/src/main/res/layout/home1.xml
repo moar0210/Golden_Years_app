@@ -121,7 +121,8 @@
                 android:layout_marginTop="24dp"
                 android:layout_marginLeft="9dp"
                 android:textSize="20sp"
-                android:textColor="#333333" />
+                android:textColor="#333333"
+                android:textStyle="bold"/>
 
             <LinearLayout
                 android:id="@+id/todays_activities_layout"
@@ -150,14 +151,15 @@
                 android:layout_marginTop="24dp"
                 android:layout_marginLeft="9dp"
                 android:textSize="18sp"
-                android:textColor="#333333" />
+                android:textColor="#333333"
+                android:textStyle="bold"/>
 
             <LinearLayout
                 android:id="@+id/upcoming_goals_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="#f7e0e0"
+                android:background="#d8f7e0 "
                 android:layout_marginTop="8dp"
                 android:padding="16dp">
             </LinearLayout>

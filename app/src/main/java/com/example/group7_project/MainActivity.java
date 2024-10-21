@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.util.Log;
@@ -314,7 +315,6 @@ public class MainActivity extends BaseActivity {
     }
 
 
-    // Add this method in your MainActivity class
     private void loadUpcomingActivities() {
         upcomingGoalsLayout.removeAllViews(); // Clear previous views
 
@@ -328,7 +328,11 @@ public class MainActivity extends BaseActivity {
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
                 for (int i = 1; i <= 7; i++) { // Loop through the next 7 days
                     LocalDate date = LocalDate.now().plusDays(i);
-                    String dateString = date.format(DateTimeFormatter.ofPattern("MMMM dd, yyyy"));
+
+                    // Get the day of the week and format the date string
+                    String dayOfWeek = date.format(DateTimeFormatter.ofPattern("EEEE", Locale.getDefault()));
+                    String dateString = dayOfWeek + ", " + date.format(DateTimeFormatter.ofPattern("MMMM dd, yyyy"));
+
                     LinearLayout dayLayout = createDayLayout(dateString);
 
                     // Check activities for that date
@@ -370,6 +374,7 @@ public class MainActivity extends BaseActivity {
         TextView dateTextView = new TextView(this);
         dateTextView.setText(date);
         dateTextView.setTextSize(18);
+        dateTextView.setTypeface(null, Typeface.BOLD);
         dateTextView.setTextColor(0xFF333333);
 
         dayLayout.addView(dateTextView);
@@ -382,7 +387,7 @@ public class MainActivity extends BaseActivity {
         taskLayout.setPadding(40, 20, 40, 20);  // Match padding to today's activities
 
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(
-                900, 200  // Match size to today's activities
+                870, 200  // Match size to today's activities
         );
         layoutParams.setMargins(0, 0, 0, 16);
         taskLayout.setLayoutParams(layoutParams);

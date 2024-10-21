@@ -5,11 +5,13 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -147,6 +149,14 @@ public class MainActivity extends BaseActivity {
             loadUpcomingActivities();
 
         }
+        SharedPreferences preferences = getSharedPreferences("SettingsPrefs", MODE_PRIVATE);
+        int savedTextSize = preferences.getInt("textSize", 20);
+
+        dateTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
+
+        textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
+
+        stepCountTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
     }
 
 
@@ -197,34 +207,33 @@ public class MainActivity extends BaseActivity {
     }
 
     private void addActivityToToday(Activity activity, String activityKey) {
+
         LinearLayout taskLayout = new LinearLayout(this);
         taskLayout.setOrientation(LinearLayout.HORIZONTAL);
         taskLayout.setPadding(40, 20, 40, 20);
 
+
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(
                 900, 200
-
         );
         layoutParams.setMargins(0, 0, 0, 16);
         taskLayout.setLayoutParams(layoutParams);
 
+
         TextView activityTextView = new TextView(this);
         activityTextView.setLayoutParams(new LinearLayout.LayoutParams(
-                0,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                0.9f
-        ));
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.9f));
         activityTextView.setText(activity.getName());
-        activityTextView.setTextSize(20);
         activityTextView.setTextColor(0xFF333333);
         activityTextView.setPadding(16, 30, 16, 16);
 
+        SharedPreferences preferences = getSharedPreferences("SettingsPrefs", MODE_PRIVATE);
+        int savedTextSize = preferences.getInt("textSize", 20);
+        activityTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
+
         CheckBox checkBox = new CheckBox(this);
         checkBox.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        ));
-        taskLayout.setBackgroundResource(R.drawable.border_layout);
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         checkBox.setButtonDrawable(R.drawable.checkbox_selector);
         checkBox.setPadding(16, 16, 16, 16);
 
@@ -232,8 +241,11 @@ public class MainActivity extends BaseActivity {
             checkBox.setChecked(true);
         }
 
+        taskLayout.setBackgroundResource(R.drawable.border_layout);
+
         taskLayout.addView(activityTextView);
         taskLayout.addView(checkBox);
+
         todaysActivitiesLayout.addView(taskLayout);
 
         checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -373,11 +385,15 @@ public class MainActivity extends BaseActivity {
 
         TextView dateTextView = new TextView(this);
         dateTextView.setText(date);
-        dateTextView.setTextSize(18);
         dateTextView.setTypeface(null, Typeface.BOLD);
         dateTextView.setTextColor(0xFF333333);
 
+        SharedPreferences preferences = getSharedPreferences("SettingsPrefs", MODE_PRIVATE);
+        int savedTextSize = preferences.getInt("textSize", 18);
+        dateTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
+
         dayLayout.addView(dateTextView);
+
         return dayLayout;
     }
 
@@ -396,14 +412,16 @@ public class MainActivity extends BaseActivity {
         activityTextView.setLayoutParams(new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.9f));
         activityTextView.setText(activity.getName());
-        activityTextView.setTextSize(20);
         activityTextView.setTextColor(0xFF333333);
         activityTextView.setPadding(16, 30, 16, 16);
 
+        SharedPreferences preferences = getSharedPreferences("SettingsPrefs", MODE_PRIVATE);
+        int savedTextSize = preferences.getInt("textSize", 20);
+        activityTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
+
         CheckBox checkBox = new CheckBox(this);
         checkBox.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT));
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         checkBox.setButtonDrawable(R.drawable.checkbox_selector);
         checkBox.setPadding(16, 16, 16, 16);
 
@@ -412,8 +430,10 @@ public class MainActivity extends BaseActivity {
         }
 
         taskLayout.setBackgroundResource(R.drawable.border_layout);
+
         taskLayout.addView(activityTextView);
         taskLayout.addView(checkBox);
+
         dayLayout.addView(taskLayout);
 
         checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {

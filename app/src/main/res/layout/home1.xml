@@ -24,7 +24,7 @@
             android:id="@+id/hello_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Hello"
+            android:text="Hello,"
             android:textColor="#333333"
             android:textSize="24sp"
             android:textStyle="bold" />
@@ -159,7 +159,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="#d8f7e0 "
+                android:background="#fde6d6 "
                 android:layout_marginTop="8dp"
                 android:padding="16dp">
             </LinearLayout>

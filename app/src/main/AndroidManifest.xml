@@ -48,6 +48,11 @@
             android:exported="true"/>
 
         <activity
+            android:name=".Dashboard"
+            android:theme="@style/Theme.Material3.Light.NoActionBar"
+            android:exported="true"/>
+
+        <activity
             android:name=".ActivityPage"
             android:theme="@style/Theme.Material3.Light.NoActionBar"
             android:exported="true"/>

@@ -68,6 +68,8 @@ dependencies {
 
     implementation ("androidx.recyclerview:recyclerview:1.2.1")
 
+    implementation ("co.yml:ycharts:2.1.0")
+
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
     implementation(libs.androidx.activity)

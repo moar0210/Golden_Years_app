@@ -32,9 +32,12 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+
 import androidx.core.util.Pair;
 
 public class ScheduleFragment extends Fragment {
@@ -450,22 +453,35 @@ public class ScheduleFragment extends Fragment {
     }
 
     private void markAsDone(String activityKey) {
-        activitiesRef.child(activityKey).child("done").setValue(true)
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("done", true);
+        updates.put("timestamp", System.currentTimeMillis());
+
+        activitiesRef.child(activityKey).updateChildren(updates)
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(getContext(), "Marked as done", Toast.LENGTH_SHORT).show();
                     loadActivities();
                 })
-                .addOnFailureListener(e -> Toast.makeText(getContext(), "Failed to mark as done", Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e -> {
+                    Toast.makeText(getContext(), "Failed to mark as done", Toast.LENGTH_SHORT).show();
+                });
     }
 
     private void markAsUndone(String activityKey) {
-        activitiesRef.child(activityKey).child("done").setValue(false)
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("done", false);
+        updates.put("timestamp", 0L);
+
+        activitiesRef.child(activityKey).updateChildren(updates)
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(getContext(), "Marked as undone", Toast.LENGTH_SHORT).show();
                     loadActivities();
                 })
-                .addOnFailureListener(e -> Toast.makeText(getContext(), "Failed to mark as undone", Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e -> {
+                    Toast.makeText(getContext(), "Failed to mark as undone", Toast.LENGTH_SHORT).show();
+                });
     }
+
 
     private void removeActivity(String activityKey) {
         activitiesRef.child(activityKey).removeValue()

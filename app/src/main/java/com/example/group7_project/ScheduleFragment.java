@@ -8,6 +8,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -277,19 +278,33 @@ public class ScheduleFragment extends Fragment {
 
 
     private void showRemoveOptionsDialog(String activityKey, Activity activity) {
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+        View dialogView = inflater.inflate(R.layout.dialog_remove_options, null);
+
         AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
-        builder.setTitle("Remove Activity")
-                .setMessage("Do you want to delete this instance or the entire series?")
-                .setPositiveButton("Entire Series", (dialog, which) -> {
-                    removeEntireSeries(activity.getCommonId());
-                })
-                .setNegativeButton("This Instance", (dialog, which) -> {
-                    removeActivity(activityKey);
-                })
-                .setNeutralButton("Cancel", null)
-                .create()
-                .show();
+        builder.setView(dialogView);
+
+        Button buttonThisInstance = dialogView.findViewById(R.id.button_this_instance);
+        Button buttonEntireSeries = dialogView.findViewById(R.id.button_entire_series);
+
+        AlertDialog dialog = builder.create();
+
+        buttonThisInstance.setOnClickListener(v -> {
+            removeActivity(activityKey);
+            dialog.dismiss();
+        });
+
+        buttonEntireSeries.setOnClickListener(v -> {
+            removeEntireSeries(activity.getCommonId());
+            dialog.dismiss();
+        });
+
+        ImageView closeButton = dialogView.findViewById(R.id.button_close);
+        closeButton.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.show();
     }
+
 
     private void removeEntireSeries(String commonId) {
         activitiesRef.orderByChild("commonId").equalTo(commonId)

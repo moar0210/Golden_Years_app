@@ -51,7 +51,8 @@ public class MainActivity extends BaseActivity {
     LinearLayout mood_container;
     ImageView buttonActivity;
 
-    LinearLayout todaysActivitiesLayout;
+    LinearLayout todaysActivitiesLayout, upcomingGoalsLayout;
+
 
     private FirebaseDatabase firebaseDatabase;
     private DatabaseReference activitiesRef;
@@ -136,10 +137,14 @@ public class MainActivity extends BaseActivity {
         }
 
         todaysActivitiesLayout = findViewById(R.id.todays_activities_layout);
+        upcomingGoalsLayout = findViewById(R.id.upcoming_goals_layout);
+
         if (todaysActivitiesLayout == null) {
             Log.e("MainActivity", "todaysActivitiesLayout is null! Check your XML layout.");
         } else {
             loadTodaysActivities();
+            loadUpcomingActivities();
+
         }
     }
 
@@ -307,4 +312,113 @@ public class MainActivity extends BaseActivity {
         startActivity(intent);
         finish();
     }
+
+
+    // Add this method in your MainActivity class
+    private void loadUpcomingActivities() {
+        upcomingGoalsLayout.removeAllViews(); // Clear previous views
+
+        if (user == null) {
+            Log.e("MainActivity", "User is not authenticated");
+            return;
+        }
+
+        activitiesRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                for (int i = 1; i <= 7; i++) { // Loop through the next 7 days
+                    LocalDate date = LocalDate.now().plusDays(i);
+                    String dateString = date.format(DateTimeFormatter.ofPattern("MMMM dd, yyyy"));
+                    LinearLayout dayLayout = createDayLayout(dateString);
+
+                    // Check activities for that date
+                    for (DataSnapshot activitySnapshot : dataSnapshot.getChildren()) {
+                        Activity activity = activitySnapshot.getValue(Activity.class);
+                        if (activity != null && isActivityOnDate(activity, date)) {
+                            addActivityToUpcoming(dayLayout, activity, activitySnapshot.getKey());
+                        }
+                    }
+
+                    if (dayLayout.getChildCount() > 0) {
+                        upcomingGoalsLayout.addView(dayLayout); // Add the day layout to the main layout
+                    }
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError databaseError) {
+                Log.e("MainActivity", "Failed to load activities: " + databaseError.getMessage());
+            }
+        });
+    }
+
+    private boolean isActivityOnDate(Activity activity, LocalDate date) {
+        try {
+            LocalDate activityDate = LocalDate.parse(activity.getDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+            return activityDate.isEqual(date);
+        } catch (DateTimeParseException e) {
+            Log.e("MainActivity", "Error parsing activity date: " + activity.getDate(), e);
+            return false;
+        }
+    }
+
+    private LinearLayout createDayLayout(String date) {
+        LinearLayout dayLayout = new LinearLayout(this);
+        dayLayout.setOrientation(LinearLayout.VERTICAL);
+        dayLayout.setPadding(16, 16, 16, 16);
+
+        TextView dateTextView = new TextView(this);
+        dateTextView.setText(date);
+        dateTextView.setTextSize(18);
+        dateTextView.setTextColor(0xFF333333);
+
+        dayLayout.addView(dateTextView);
+        return dayLayout;
+    }
+
+    private void addActivityToUpcoming(LinearLayout dayLayout, Activity activity, String activityKey) {
+        LinearLayout taskLayout = new LinearLayout(this);
+        taskLayout.setOrientation(LinearLayout.HORIZONTAL);
+        taskLayout.setPadding(40, 20, 40, 20);  // Match padding to today's activities
+
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(
+                900, 200  // Match size to today's activities
+        );
+        layoutParams.setMargins(0, 0, 0, 16);
+        taskLayout.setLayoutParams(layoutParams);
+
+        TextView activityTextView = new TextView(this);
+        activityTextView.setLayoutParams(new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.9f));
+        activityTextView.setText(activity.getName());
+        activityTextView.setTextSize(20);  // Match text size to today's activities
+        activityTextView.setTextColor(0xFF333333);
+        activityTextView.setPadding(16, 30, 16, 16);
+
+        CheckBox checkBox = new CheckBox(this);
+        checkBox.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        checkBox.setButtonDrawable(R.drawable.checkbox_selector);
+        checkBox.setPadding(16, 16, 16, 16);
+
+        if (activity.isDone()) {
+            checkBox.setChecked(true);
+        }
+
+        taskLayout.setBackgroundResource(R.drawable.border_layout); // Optional: Add a border for better visibility
+        taskLayout.addView(activityTextView);
+        taskLayout.addView(checkBox);
+        dayLayout.addView(taskLayout);
+
+        checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) {
+                markAsDone(activityKey);
+            } else {
+                markAsUndone(activityKey);
+            }
+        });
+    }
+
+
 }

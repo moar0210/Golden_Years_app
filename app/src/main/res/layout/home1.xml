@@ -140,6 +140,7 @@
                 <!-- This layout will be filled dynamically in Java code -->
             </LinearLayout>
 
+
             <!-- Existing Sections -->
             <TextView
                 android:id="@+id/upcoming_goals_text"
@@ -156,11 +157,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="#E0F7FA"
+                android:background="#f7e0e0"
                 android:layout_marginTop="8dp"
                 android:padding="16dp">
-
             </LinearLayout>
+
 
         </LinearLayout>
     </ScrollView>

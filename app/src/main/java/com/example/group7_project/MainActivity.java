@@ -316,7 +316,7 @@ public class MainActivity extends BaseActivity {
 
 
     private void loadUpcomingActivities() {
-        upcomingGoalsLayout.removeAllViews(); // Clear previous views
+        upcomingGoalsLayout.removeAllViews();
 
         if (user == null) {
             Log.e("MainActivity", "User is not authenticated");
@@ -326,16 +326,16 @@ public class MainActivity extends BaseActivity {
         activitiesRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                for (int i = 1; i <= 7; i++) { // Loop through the next 7 days
+                for (int i = 1; i <= 7; i++) {
                     LocalDate date = LocalDate.now().plusDays(i);
 
-                    // Get the day of the week and format the date string
+
                     String dayOfWeek = date.format(DateTimeFormatter.ofPattern("EEEE", Locale.getDefault()));
                     String dateString = dayOfWeek + ", " + date.format(DateTimeFormatter.ofPattern("MMMM dd, yyyy"));
 
                     LinearLayout dayLayout = createDayLayout(dateString);
 
-                    // Check activities for that date
+
                     for (DataSnapshot activitySnapshot : dataSnapshot.getChildren()) {
                         Activity activity = activitySnapshot.getValue(Activity.class);
                         if (activity != null && isActivityOnDate(activity, date)) {
@@ -344,7 +344,7 @@ public class MainActivity extends BaseActivity {
                     }
 
                     if (dayLayout.getChildCount() > 0) {
-                        upcomingGoalsLayout.addView(dayLayout); // Add the day layout to the main layout
+                        upcomingGoalsLayout.addView(dayLayout);
                     }
                 }
             }
@@ -384,10 +384,10 @@ public class MainActivity extends BaseActivity {
     private void addActivityToUpcoming(LinearLayout dayLayout, Activity activity, String activityKey) {
         LinearLayout taskLayout = new LinearLayout(this);
         taskLayout.setOrientation(LinearLayout.HORIZONTAL);
-        taskLayout.setPadding(40, 20, 40, 20);  // Match padding to today's activities
+        taskLayout.setPadding(40, 20, 40, 20);
 
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(
-                870, 200  // Match size to today's activities
+                870, 200
         );
         layoutParams.setMargins(0, 0, 0, 16);
         taskLayout.setLayoutParams(layoutParams);
@@ -396,7 +396,7 @@ public class MainActivity extends BaseActivity {
         activityTextView.setLayoutParams(new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.9f));
         activityTextView.setText(activity.getName());
-        activityTextView.setTextSize(20);  // Match text size to today's activities
+        activityTextView.setTextSize(20);
         activityTextView.setTextColor(0xFF333333);
         activityTextView.setPadding(16, 30, 16, 16);
 
@@ -411,7 +411,7 @@ public class MainActivity extends BaseActivity {
             checkBox.setChecked(true);
         }
 
-        taskLayout.setBackgroundResource(R.drawable.border_layout); // Optional: Add a border for better visibility
+        taskLayout.setBackgroundResource(R.drawable.border_layout);
         taskLayout.addView(activityTextView);
         taskLayout.addView(checkBox);
         dayLayout.addView(taskLayout);

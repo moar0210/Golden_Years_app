@@ -31,13 +31,13 @@ import java.util.Locale;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;  // Add this import
+import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
-import java.time.LocalDate;  // Add this import
-import java.time.ZoneId;     // Add this import
-import java.time.format.DateTimeFormatter;  // Add this import
-import java.time.format.DateTimeParseException;  // Add this import
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 public class MainActivity extends BaseActivity {
 
@@ -51,10 +51,8 @@ public class MainActivity extends BaseActivity {
     LinearLayout mood_container;
     ImageView buttonActivity;
 
-    // New variables for handling activities
     LinearLayout todaysActivitiesLayout;
 
-    // Firebase references
     private FirebaseDatabase firebaseDatabase;
     private DatabaseReference activitiesRef;
 
@@ -87,7 +85,6 @@ public class MainActivity extends BaseActivity {
         auth = FirebaseAuth.getInstance();
         user = auth.getCurrentUser();
 
-        // Initialize Firebase references
         firebaseDatabase = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
         if (user != null) {
             String userId = user.getUid();
@@ -129,7 +126,6 @@ public class MainActivity extends BaseActivity {
             finish();
         });
 
-        // Check for permission to track step count
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION)
                 != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this,
@@ -139,19 +135,16 @@ public class MainActivity extends BaseActivity {
             startStepCounterService();
         }
 
-        // Find layout for today's activities
         todaysActivitiesLayout = findViewById(R.id.todays_activities_layout);
         if (todaysActivitiesLayout == null) {
             Log.e("MainActivity", "todaysActivitiesLayout is null! Check your XML layout.");
         } else {
-            // Load today's activities
             loadTodaysActivities();
         }
     }
 
-    // Method to load and display today's activities dynamically
+
     private void loadTodaysActivities() {
-        // Clear existing views
         todaysActivitiesLayout.removeAllViews();
 
         if (user == null) {
@@ -180,7 +173,7 @@ public class MainActivity extends BaseActivity {
     }
 
     private void handleActivityForToday(Activity activity, String activityKey) {
-        String dueDateString = activity.getDate();  // Assuming the date is stored in "yyyy-MM-dd" format
+        String dueDateString = activity.getDate();
 
         try {
             LocalDate activityDate = LocalDate.parse(dueDateString, DateTimeFormatter.ofPattern("yyyy-MM-dd"));
@@ -213,7 +206,7 @@ public class MainActivity extends BaseActivity {
         activityTextView.setLayoutParams(new LinearLayout.LayoutParams(
                 0,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-                0.9f  // Adjust this weight value to control width distribution
+                0.9f
         ));
         activityTextView.setText(activity.getName());
         activityTextView.setTextSize(20);
@@ -265,13 +258,13 @@ public class MainActivity extends BaseActivity {
 
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults); // Call the superclass method first
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
 
         if (requestCode == PERMISSION_REQUEST_ACTIVITY_RECOGNITION) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                startStepCounterService(); // Start the service if permission is granted
+                startStepCounterService();
             } else {
-                Toast.makeText(this, "Permission denied!", Toast.LENGTH_SHORT).show(); // Show a toast if permission is denied
+                Toast.makeText(this, "Permission denied!", Toast.LENGTH_SHORT).show();
             }
         }
     }

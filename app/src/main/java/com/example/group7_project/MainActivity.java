@@ -20,6 +20,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -36,7 +37,7 @@ public class MainActivity extends BaseActivity {
     FirebaseAuth auth;
     FirebaseUser user;
     TextView textView;
-    Button r_mood_button;
+    Button r_mood_button, dashboard;
     LinearLayout mood_container;
     ImageView buttonActivity;
 
@@ -66,6 +67,7 @@ public class MainActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.home1);
 
+        FirebaseApp.initializeApp(this);
         auth = FirebaseAuth.getInstance();
         user = auth.getCurrentUser();
         setting = findViewById(R.id.nav_settings);
@@ -108,6 +110,16 @@ public class MainActivity extends BaseActivity {
             @Override
             public void onClick(View view) {
                 Intent intent = new Intent(getApplicationContext(), MoodHandler.class);
+                startActivity(intent);
+                finish();
+            }
+        });
+
+        dashboard = findViewById(R.id.dashboard_btn);
+        dashboard.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent intent = new Intent(getApplicationContext(), Dashboard.class);
                 startActivity(intent);
                 finish();
             }

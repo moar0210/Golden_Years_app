@@ -340,22 +340,23 @@ public class MainActivity extends BaseActivity {
             public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
                 for (int i = 1; i <= 7; i++) {
                     LocalDate date = LocalDate.now().plusDays(i);
-
-
-                    String dayOfWeek = date.format(DateTimeFormatter.ofPattern("EEEE", Locale.getDefault()));
-                    String dateString = dayOfWeek + ", " + date.format(DateTimeFormatter.ofPattern("MMMM dd, yyyy"));
-
-                    LinearLayout dayLayout = createDayLayout(dateString);
-
+                    LinearLayout dayLayout = new LinearLayout(MainActivity.this);
+                    boolean hasActivityForDate = false;
 
                     for (DataSnapshot activitySnapshot : dataSnapshot.getChildren()) {
                         Activity activity = activitySnapshot.getValue(Activity.class);
                         if (activity != null && isActivityOnDate(activity, date)) {
+                            if (!hasActivityForDate) {
+                                String dayOfWeek = date.format(DateTimeFormatter.ofPattern("EEEE", Locale.getDefault()));
+                                String dateString = dayOfWeek + ", " + date.format(DateTimeFormatter.ofPattern("MMMM dd, yyyy"));
+                                dayLayout = createDayLayout(dateString);
+                            }
+                            hasActivityForDate = true;
                             addActivityToUpcoming(dayLayout, activity, activitySnapshot.getKey());
                         }
                     }
 
-                    if (dayLayout.getChildCount() > 0) {
+                    if (hasActivityForDate) {
                         upcomingGoalsLayout.addView(dayLayout);
                     }
                 }
@@ -367,6 +368,7 @@ public class MainActivity extends BaseActivity {
             }
         });
     }
+
 
     private boolean isActivityOnDate(Activity activity, LocalDate date) {
         try {

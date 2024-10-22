@@ -4,7 +4,7 @@
     <selectionStates>
       <SelectionState runConfigName="samsun">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2024-10-22T08:42:25.140214600Z">
+        <DropdownSelection timestamp="2024-10-22T10:27:32.774065400Z">
           <Target type="DEFAULT_BOOT">
             <handle>
               <DeviceId pluginId="PhysicalDevice" identifier="serial=R58MB1BC6AY" />

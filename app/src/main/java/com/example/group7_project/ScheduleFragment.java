@@ -11,6 +11,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -35,9 +36,12 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+
 import androidx.core.util.Pair;
 
 public class ScheduleFragment extends Fragment {
@@ -204,6 +208,7 @@ public class ScheduleFragment extends Fragment {
         layoutParams.setMargins(0, 16, 0, 16);
         activityView.setLayoutParams(layoutParams);
 
+
         if (activity.isDone()) {
             activityView.setPaintFlags(activityView.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
         }
@@ -211,6 +216,7 @@ public class ScheduleFragment extends Fragment {
         activityView.setOnClickListener(v -> showActivityOptionsDialog(activity, activityKey));
 
         LinearLayout dayLayout = null;
+
         switch (dayOfWeek) {
             case 1: dayLayout = layoutMonday; break;
             case 2: dayLayout = layoutTuesday; break;
@@ -242,7 +248,11 @@ public class ScheduleFragment extends Fragment {
                             }
                             break;
                         case 1:
-                            removeActivity(activityKey);
+                            if (activity.getRepetition() != 0) {
+                                showRemoveOptionsDialog(activityKey, activity);
+                            } else {
+                                removeActivity(activityKey);
+                            }
                             break;
                         case 2:
                             moveActivityToAnotherDay(activity, activityKey);
@@ -264,9 +274,71 @@ public class ScheduleFragment extends Fragment {
         dialog.show();
     }
 
+
+    private void showRemoveOptionsDialog(String activityKey, Activity activity) {
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+        View dialogView = inflater.inflate(R.layout.dialog_remove_options, null);
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+        builder.setView(dialogView);
+
+        Button buttonThisInstance = dialogView.findViewById(R.id.button_this_instance);
+        Button buttonEntireSeries = dialogView.findViewById(R.id.button_entire_series);
+
+        AlertDialog dialog = builder.create();
+
+        buttonThisInstance.setOnClickListener(v -> {
+            removeActivity(activityKey);
+            dialog.dismiss();
+        });
+
+        buttonEntireSeries.setOnClickListener(v -> {
+            removeEntireSeries(activity.getCommonId());
+            dialog.dismiss();
+        });
+
+        ImageView closeButton = dialogView.findViewById(R.id.button_close);
+        closeButton.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.show();
+    }
+
+
+    private void removeEntireSeries(String commonId) {
+        activitiesRef.orderByChild("commonId").equalTo(commonId)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                        for (DataSnapshot activitySnapshot : dataSnapshot.getChildren()) {
+                            String key = activitySnapshot.getKey();
+                            Activity activity = activitySnapshot.getValue(Activity.class);
+
+                            if (activity != null) {
+                                if (activity.isDone()) {
+                                    activitiesRef.child(key).child("repetition").setValue(0);
+                                } else {
+                                    activitiesRef.child(key).removeValue();
+                                }
+                            }
+                        }
+                        Toast.makeText(getContext(), "Series instances removed", Toast.LENGTH_SHORT).show();
+                        loadActivities();
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError databaseError) {
+                        Log.e(TAG, "Failed to remove series: " + databaseError.getMessage());
+                        Toast.makeText(getContext(), "Failed to remove series", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+
+
+
     private void changeActivityRepetition(Activity activity) {
-        CharSequence[] repetitionOptions = {"Once", "Weekly", "Biweekly", "Monthly", "Daily"};
-        int[] repetitionValues = {0, 1, 2, 4, 7};
+        CharSequence[] repetitionOptions = {"Weekly", "Biweekly", "Monthly", "Daily"};
+        int[] repetitionValues = {1, 2, 4, 7};
 
         AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
         builder.setTitle("Change Repetition")
@@ -278,6 +350,8 @@ public class ScheduleFragment extends Fragment {
                 .create()
                 .show();
     }
+
+
 
     private void updateRepetitionForCommonId(String commonId, int newRepetition) {
         activitiesRef.orderByChild("commonId").equalTo(commonId)
@@ -390,22 +464,35 @@ public class ScheduleFragment extends Fragment {
     }
 
     private void markAsDone(String activityKey) {
-        activitiesRef.child(activityKey).child("done").setValue(true)
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("done", true);
+        updates.put("timestamp", System.currentTimeMillis());
+
+        activitiesRef.child(activityKey).updateChildren(updates)
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(getContext(), "Marked as done", Toast.LENGTH_SHORT).show();
                     loadActivities();
                 })
-                .addOnFailureListener(e -> Toast.makeText(getContext(), "Failed to mark as done", Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e -> {
+                    Toast.makeText(getContext(), "Failed to mark as done", Toast.LENGTH_SHORT).show();
+                });
     }
 
     private void markAsUndone(String activityKey) {
-        activitiesRef.child(activityKey).child("done").setValue(false)
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("done", false);
+        updates.put("timestamp", 0L);
+
+        activitiesRef.child(activityKey).updateChildren(updates)
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(getContext(), "Marked as undone", Toast.LENGTH_SHORT).show();
                     loadActivities();
                 })
-                .addOnFailureListener(e -> Toast.makeText(getContext(), "Failed to mark as undone", Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e -> {
+                    Toast.makeText(getContext(), "Failed to mark as undone", Toast.LENGTH_SHORT).show();
+                });
     }
+
 
     private void removeActivity(String activityKey) {
         activitiesRef.child(activityKey).removeValue()

@@ -37,6 +37,7 @@ public class Dashboard extends BaseActivity {
 
     private ImageView back;
     private LineChart lineChart;
+    private List<Entry> moodEntries = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -169,37 +170,57 @@ public class Dashboard extends BaseActivity {
     }
 
     private void displayChart(long today) {
-        getAvgMoodDay(today, new IDataCallBack() {
+        // Fetch mood for today
+        getAvgMood(today, 0);
+        // Fetch moods for the last 14 days
+        for (int i = 1; i <= 14; i++) {
+            long previousDay = today - (i * 24 * 60 * 60 * 1000); // Go back 'i' days
+            getAvgMood(previousDay, i);  // Fetch and display mood for each previous day
+        }
+    }
+
+    private void updateChart(float moodValue, int index) {
+        // Add the new mood entry with index as the X-axis value (day index)
+        moodEntries.add(new Entry(index, moodValue));
+
+        // Create the dataset from the updated entries
+        LineDataSet dataSet = new LineDataSet(moodEntries, "Average Mood Over Last 14 Days");
+        dataSet.setColor(Color.RED);
+        dataSet.setValueTextColor(Color.BLACK);
+
+        // Style the line chart
+        dataSet.setLineWidth(2f);
+        dataSet.setCircleRadius(4f);
+        dataSet.setDrawValues(true);
+
+        // Set the updated dataset to the chart
+        LineData lineData = new LineData(dataSet);
+        lineChart.setData(lineData);
+        lineChart.invalidate();  // Refresh the chart
+    }
+
+    private void getAvgMood(long day, int index) {
+        getAvgMoodDay(day, new IDataCallBack() {
             @Override
             public void onDataRetrieved(int avgMood) {
-                Log.d("Dashboard", "Average Mood Retrieved: " + avgMood);
+                Log.d("Dashboard", "Average Mood Retrieved for day " + index + ": " + avgMood);
                 Toast.makeText(Dashboard.this, "Average Mood: " + avgMood, Toast.LENGTH_SHORT).show();
-                updateChart(avgMood);
+                updateChart(avgMood, index);  // Add the mood data point to the chart
             }
+
             @Override
             public void onDataExists(boolean dataExists) {}
+
             @Override
             public void onError(String errorMessage) {
                 Log.e("Dashboard", "Error retrieving mood: " + errorMessage);
                 Toast.makeText(Dashboard.this, errorMessage, Toast.LENGTH_SHORT).show();
             }
+
             @Override
             public void onComplete() {
                 Log.d("Dashboard", "Mood retrieval completed.");
             }
         });
-    }
-
-    private void updateChart(int avgMood){
-        List<Entry> entries = new ArrayList<>();
-        entries.add(new Entry(0, avgMood));
-
-        LineDataSet dataSet = new LineDataSet(entries, "Average Mood");
-        dataSet.setColor(Color.RED);
-        dataSet.setValueTextColor(Color.BLACK);
-
-        LineData lineData = new LineData(dataSet);
-        lineChart.setData(lineData);
-        lineChart.invalidate();
     }
 }

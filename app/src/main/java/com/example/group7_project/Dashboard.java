@@ -1,6 +1,7 @@
 package com.example.group7_project;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.media.Image;
 import android.os.Bundle;
 import android.util.Log;
@@ -11,6 +12,10 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
+import com.github.mikephil.charting.charts.LineChart;
+import com.github.mikephil.charting.data.Entry;
+import com.github.mikephil.charting.data.LineData;
+import com.github.mikephil.charting.data.LineDataSet;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
@@ -31,6 +36,7 @@ public class Dashboard extends BaseActivity {
     private DatabaseReference databaseRef;
 
     private ImageView back;
+    private LineChart lineChart;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,36 +55,8 @@ public class Dashboard extends BaseActivity {
             Log.d("Dashboard", "FirebaseAuth currentUser: " + currentUser.getEmail());
         }
 
-        Button avgMoodButton = findViewById(R.id.avg_mood_day);
-        avgMoodButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                long today = System.currentTimeMillis();
-                Log.d("Dashboard", "Button clicked, fetching average mood for today: " + today);
-
-                getAvgMoodDay(today, new IDataCallBack() {
-                    @Override
-                    public void onDataRetrieved(int avgMood) {
-                        Log.d("Dashboard", "Average Mood Retrieved: " + avgMood);
-                        Toast.makeText(Dashboard.this, "Average Mood: " + avgMood, Toast.LENGTH_SHORT).show();
-                    }
-
-                    @Override
-                    public void onDataExists(boolean dataExists) {}
-
-                    @Override
-                    public void onError(String errorMessage) {
-                        Log.e("Dashboard", "Error retrieving mood: " + errorMessage);
-                        Toast.makeText(Dashboard.this, errorMessage, Toast.LENGTH_SHORT).show();
-                    }
-
-                    @Override
-                    public void onComplete() {
-                        Log.d("Dashboard", "Mood retrieval completed.");
-                    }
-                });
-            }
-        });
+        long today = System.currentTimeMillis();
+        displayChart(today);
 
         back = findViewById(R.id.back_button_mood);
         back.setOnClickListener(new View.OnClickListener() {
@@ -90,6 +68,8 @@ public class Dashboard extends BaseActivity {
                 finish();
             }
         });
+
+        lineChart = findViewById(R.id.line_chart);
     }
 
     public void getAvgMoodDay(long day, IDataCallBack callBack) {
@@ -186,5 +166,40 @@ public class Dashboard extends BaseActivity {
         day.set(Calendar.SECOND, 59);
         day.set(Calendar.MILLISECOND, 999);
         return day.getTimeInMillis();
+    }
+
+    private void displayChart(long today) {
+        getAvgMoodDay(today, new IDataCallBack() {
+            @Override
+            public void onDataRetrieved(int avgMood) {
+                Log.d("Dashboard", "Average Mood Retrieved: " + avgMood);
+                Toast.makeText(Dashboard.this, "Average Mood: " + avgMood, Toast.LENGTH_SHORT).show();
+                updateChart(avgMood);
+            }
+            @Override
+            public void onDataExists(boolean dataExists) {}
+            @Override
+            public void onError(String errorMessage) {
+                Log.e("Dashboard", "Error retrieving mood: " + errorMessage);
+                Toast.makeText(Dashboard.this, errorMessage, Toast.LENGTH_SHORT).show();
+            }
+            @Override
+            public void onComplete() {
+                Log.d("Dashboard", "Mood retrieval completed.");
+            }
+        });
+    }
+
+    private void updateChart(int avgMood){
+        List<Entry> entries = new ArrayList<>();
+        entries.add(new Entry(0, avgMood));
+
+        LineDataSet dataSet = new LineDataSet(entries, "Average Mood");
+        dataSet.setColor(Color.RED);
+        dataSet.setValueTextColor(Color.BLACK);
+
+        LineData lineData = new LineData(dataSet);
+        lineChart.setData(lineData);
+        lineChart.invalidate();
     }
 }

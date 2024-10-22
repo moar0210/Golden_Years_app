@@ -32,27 +32,23 @@ public class Dashboard extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dashboard);
 
-        // Initialize FirebaseAuth and Database
         mAuth = FirebaseAuth.getInstance();
         currentUser = mAuth.getCurrentUser();
         database = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
 
-        // Check if user is signed in
         if (currentUser == null) {
             Toast.makeText(Dashboard.this, "Please log in first.", Toast.LENGTH_SHORT).show();
             Log.d("Dashboard", "FirebaseAuth currentUser is null");
-            return;  // Stop execution if no user is signed in
+            return;
         } else {
             Log.d("Dashboard", "FirebaseAuth currentUser: " + currentUser.getEmail());
         }
 
-        // Find the button by its ID
-        // Inside your onCreate method
         Button avgMoodButton = findViewById(R.id.avg_mood_day);
         avgMoodButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                long today = System.currentTimeMillis(); // Get current time
+                long today = System.currentTimeMillis();
                 Log.d("Dashboard", "Button clicked, fetching average mood for today: " + today);
 
                 getAvgMoodDay(today, new IDataCallBack() {
@@ -63,9 +59,7 @@ public class Dashboard extends BaseActivity {
                     }
 
                     @Override
-                    public void onDataExists(boolean dataExists) {
-                        // This method may not be necessary, but you can log if needed
-                    }
+                    public void onDataExists(boolean dataExists) {}
 
                     @Override
                     public void onError(String errorMessage) {
@@ -83,37 +77,34 @@ public class Dashboard extends BaseActivity {
     }
 
     public void getAvgMoodDay(long day, IDataCallBack callBack) {
-        final List<Integer> moodValues = new ArrayList<>();  // List to hold all mood values
+        final List<Integer> moodValues = new ArrayList<>();
 
         getMoodForDay(day, new IDataCallBack() {
             @Override
             public void onDataRetrieved(int mood) {
-                moodValues.add(mood);  // Add retrieved mood to the list
+                moodValues.add(mood);
                 Log.d("Dashboard", "Mood retrieved: " + mood);
             }
 
             @Override
-            public void onDataExists(boolean dataExists) {
-                // This method may not be necessary, but you can log if needed
-            }
+            public void onDataExists(boolean dataExists) {}
 
             @Override
             public void onError(String errorMessage) {
                 Log.e("Dashboard", "Error in getAvgMoodDay: " + errorMessage);
-                callBack.onError(errorMessage);  // Pass the error back to the caller
+                callBack.onError(errorMessage);
             }
 
             @Override
             public void onComplete() {
                 Log.d("Dashboard", "Mood retrieval completed. Total moods: " + moodValues.size());
-                // Calculate the average once all data is retrieved
                 if (moodValues.size() > 0) {
                     int sum = 0;
                     for (int mood : moodValues) {
                         sum += mood;
                     }
                     float avg = (float) sum / moodValues.size();
-                    callBack.onDataRetrieved(Math.round(avg));  // Send back the rounded average mood
+                    callBack.onDataRetrieved(Math.round(avg));
                 } else {
                     callBack.onError("No moods found for the day.");
                 }
@@ -131,7 +122,6 @@ public class Dashboard extends BaseActivity {
         long startOfDay = getStartOfDay(timestamp);
         long endOfDay = getEndOfDay(timestamp);
 
-        // Adjust the database reference to get all moods for the day
         databaseRef = database.getReference("moods/" + uID + "/" + startOfDay);
         Log.d("Dashboard", "Fetching moods from " + startOfDay + " to " + endOfDay);
 
@@ -142,7 +132,6 @@ public class Dashboard extends BaseActivity {
                         if (snapshot.exists()) {
                             Log.d("Dashboard", "Data exists for mood retrieval.");
                             for (DataSnapshot s : snapshot.getChildren()) {
-                                // Assuming "mood" is stored directly under each timestamp
                                 Integer mood = s.child("mood").getValue(Integer.class);
                                 if (mood != null) {
                                     callBack.onDataRetrieved(mood);
@@ -150,13 +139,12 @@ public class Dashboard extends BaseActivity {
                                     callBack.onError("Unable to retrieve mood.");
                                 }
                             }
-                            callBack.onComplete();  // Notify completion of retrieval
+                            callBack.onComplete();
                         } else {
                             Log.d("Dashboard", "No mood registered for the day.");
                             callBack.onError("No mood registered for the day.");
                         }
                     }
-
                     @Override
                     public void onCancelled(@NonNull DatabaseError error) {
                         callBack.onError(error.getMessage());

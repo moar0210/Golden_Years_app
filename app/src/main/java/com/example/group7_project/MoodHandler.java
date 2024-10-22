@@ -47,12 +47,11 @@ public class MoodHandler extends AppCompatActivity {
     @Override
     public void onStart() {
         super.onStart();
-        mAuth = FirebaseAuth.getInstance();  // Initialize FirebaseAuth
-        currentUser = mAuth.getCurrentUser();  // Get the current user
+        mAuth = FirebaseAuth.getInstance();
+        currentUser = mAuth.getCurrentUser();
         database = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
         today = System.currentTimeMillis();
 
-        // Check if the user is logged in here
         if (currentUser == null) {
             Toast.makeText(MoodHandler.this, "No user is logged in. Redirecting to login screen.", Toast.LENGTH_SHORT).show();
             Intent intent = new Intent(getApplicationContext(), LoginActivity.class);

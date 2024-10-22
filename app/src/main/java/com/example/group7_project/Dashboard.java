@@ -13,9 +13,11 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 
 import com.github.mikephil.charting.charts.LineChart;
+import com.github.mikephil.charting.components.XAxis;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
+import com.github.mikephil.charting.formatter.ValueFormatter;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
@@ -47,6 +49,7 @@ public class Dashboard extends BaseActivity {
         mAuth = FirebaseAuth.getInstance();
         currentUser = mAuth.getCurrentUser();
         database = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
+        lineChart = findViewById(R.id.line_chart);
 
         if (currentUser == null) {
             Toast.makeText(Dashboard.this, "Please log in first.", Toast.LENGTH_SHORT).show();
@@ -69,8 +72,6 @@ public class Dashboard extends BaseActivity {
                 finish();
             }
         });
-
-        lineChart = findViewById(R.id.line_chart);
     }
 
     public void getAvgMoodDay(long day, IDataCallBack callBack) {
@@ -172,11 +173,49 @@ public class Dashboard extends BaseActivity {
     private void displayChart(long today) {
         // Fetch mood for today
         getAvgMood(today, 0);
-        // Fetch moods for the last 14 days
-        for (int i = 1; i <= 14; i++) {
+
+        // Fetch moods for the last 7 days (including today)
+        for (int i = 1; i <= 6; i++) {  // 6 days before today (7 days total)
             long previousDay = today - (i * 24 * 60 * 60 * 1000); // Go back 'i' days
             getAvgMood(previousDay, i);  // Fetch and display mood for each previous day
         }
+
+        // Set up x-axis labels
+        setupXAxis();
+    }
+
+    private void setupXAxis() {
+        // Create a ValueFormatter to format the x-axis labels as days of the week
+        lineChart.getXAxis().setValueFormatter(new ValueFormatter() {
+            @Override
+            public String getFormattedValue(float value) {
+                // 'value' corresponds to the index of the x-axis, e.g., 0 for today, 1 for yesterday, etc.
+                Calendar calendar = Calendar.getInstance();
+                calendar.add(Calendar.DAY_OF_YEAR, -(int) value); // Go back 'value' days
+                int dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK);
+
+                // Return the name of the day (e.g., "Mon", "Tue")
+                switch (dayOfWeek) {
+                    case Calendar.MONDAY: return "Mon";
+                    case Calendar.TUESDAY: return "Tue";
+                    case Calendar.WEDNESDAY: return "Wed";
+                    case Calendar.THURSDAY: return "Thu";
+                    case Calendar.FRIDAY: return "Fri";
+                    case Calendar.SATURDAY: return "Sat";
+                    case Calendar.SUNDAY: return "Sun";
+                    default: return "";
+                }
+            }
+        });
+
+        // Set the number of labels to 7 (one for each day)
+        lineChart.getXAxis().setLabelCount(7, true);
+
+        // Position the labels at the bottom
+        lineChart.getXAxis().setPosition(XAxis.XAxisPosition.BOTTOM);
+
+        // Enable grid lines if needed
+        lineChart.getXAxis().setDrawGridLines(true);
     }
 
     private void updateChart(float moodValue, int index) {
@@ -196,7 +235,16 @@ public class Dashboard extends BaseActivity {
         // Set the updated dataset to the chart
         LineData lineData = new LineData(dataSet);
         lineChart.setData(lineData);
-        lineChart.invalidate();  // Refresh the chart
+
+        // Configure the Y-axis to show values from -4 to 4
+        lineChart.getAxisLeft().setAxisMinimum(-4f);
+        lineChart.getAxisLeft().setAxisMaximum(4f);
+
+        // Optionally, disable the right Y-axis
+        lineChart.getAxisRight().setEnabled(false);
+
+        // Refresh the chart
+        lineChart.invalidate();
     }
 
     private void getAvgMood(long day, int index) {

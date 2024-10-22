@@ -31,7 +31,7 @@
         android:layout_below="@id/start_new_habit_text"
         android:layout_centerHorizontal="true"
         android:layout_marginTop="20dp"
-        android:text="GET STARTED"
+        android:text="Add activity"
         android:backgroundTint="#FFFFFF"
         android:textColor="#000000"
         android:paddingLeft="70dp"

@@ -155,7 +155,7 @@ public class ViewLeaderboardActivity extends AppCompatActivity {
 
                             if (i == 0) {
                                 activity1Name.setText(activityName);
-                                activity2Adapter.setUserScores(activityLeaderboard.subList(0, Math.min(activityLeaderboard.size(), 5))); // Use the newly calculated activityLeaderboard
+                                activity1Adapter.setUserScores(activityLeaderboard.subList(0, Math.min(activityLeaderboard.size(), 5))); // Use the newly calculated activityLeaderboard
                             } else if (i == 1) {
                                 activity2Name.setText(activityName);
                                 activity2Adapter.setUserScores(activityLeaderboard.subList(0, Math.min(activityLeaderboard.size(), 5))); // Use the newly calculated activityLeaderboard

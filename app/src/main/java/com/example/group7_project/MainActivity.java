@@ -37,9 +37,9 @@ public class MainActivity extends BaseActivity {
     FirebaseAuth auth;
     FirebaseUser user;
     TextView textView;
-    Button r_mood_button, dashboard;
+    Button r_mood_button;
     LinearLayout mood_container;
-    ImageView buttonActivity;
+    ImageView buttonActivity, dashboard;
 
     StepCounterService stepCounterService;
     boolean bound = false;
@@ -115,7 +115,7 @@ public class MainActivity extends BaseActivity {
             }
         });
 
-        dashboard = findViewById(R.id.dashboard_btn);
+        dashboard = findViewById(R.id.nav_insights);
         dashboard.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

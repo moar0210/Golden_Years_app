@@ -44,12 +44,10 @@ import java.time.format.DateTimeParseException;
 
 public class MainActivity extends BaseActivity {
 
-    static final int MOOD_TIMER = 17;
-
     ImageView setting;
     FirebaseAuth auth;
     FirebaseUser user;
-    TextView textView;
+    TextView textView;//Name from user?
     Button r_mood_button;
     LinearLayout mood_container;
     ImageView buttonActivity;
@@ -65,6 +63,7 @@ public class MainActivity extends BaseActivity {
     TextView stepCountTextView;
 
     private static final int PERMISSION_REQUEST_ACTIVITY_RECOGNITION = 1;
+
 
     private ServiceConnection connection = new ServiceConnection() {
         @Override
@@ -316,7 +315,7 @@ public class MainActivity extends BaseActivity {
     private void updateStepCount() {
         if (bound) {
             int stepCount = stepCounterService.getStepsTaken();
-            stepCountTextView.setText("Steps: " + stepCount);
+            stepCountTextView.setText(String.format("Steps: %d Dist: %.2f KM", stepCount, (stepCount * 0.8) / 1000.0));
         }
     }
 

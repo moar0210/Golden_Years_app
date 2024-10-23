@@ -85,7 +85,7 @@ public class Board extends BaseActivity {
         });
 
         lineChart = findViewById(R.id.line_chart);
-        lineChart.getAxisRight().setEnabled(false);
+
         auth = FirebaseAuth.getInstance();
         database = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
 
@@ -104,22 +104,16 @@ public class Board extends BaseActivity {
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 if (snapshot.exists()) {
                     List<Entry> moodEntries = new ArrayList<>();
+                    int index = 0;
                     for (DataSnapshot daySnapshot : snapshot.getChildren()) {
                         for (DataSnapshot moodSnapshot : daySnapshot.getChildren()) {
                             Integer moodValue = moodSnapshot.child("mood").getValue(Integer.class);
                             if (moodValue != null) {
-                                long timestamp = Long.parseLong(daySnapshot.getKey());
-                                int index = calculateIndex(timestamp);
-
-                                if (index >= 0) {
-                                    moodEntries.add(new Entry(index, moodValue));
-                                } else {
-                                    Log.w("Dashboard", "Negative index calculated: " + index + " for timestamp: " + timestamp);
-                                }
+                                moodEntries.add(new Entry(index, moodValue));
                             }
                         }
+                        index++;
                     }
-                    moodEntries.sort((entry1, entry2) -> Float.compare(entry1.getX(), entry2.getX()));
                     updateChart(moodEntries);
                 } else {
                     Log.d("Dashboard", "No mood data available.");
@@ -134,6 +128,13 @@ public class Board extends BaseActivity {
     }
 
     private void updateChart(List<Entry> moodEntries) {
+        if (moodEntries.isEmpty()) {
+            Log.d("Dashboard", "No mood entries to display.");
+            return;
+        }
+
+        moodEntries.sort((entry1, entry2) -> Float.compare(entry1.getX(), entry2.getX()));
+
         LineDataSet dataSet = new LineDataSet(moodEntries, "Average Mood");
         dataSet.setColor(Color.RED);
         dataSet.setCircleColor(Color.BLACK);
@@ -144,21 +145,29 @@ public class Board extends BaseActivity {
         LineData lineData = new LineData(dataSet);
         lineChart.setData(lineData);
         lineChart.getDescription().setEnabled(false);
+        lineChart.getAxisLeft().setEnabled(false);
 
         XAxis xAxis = lineChart.getXAxis();
-        YAxis yAxis = lineChart.getAxisLeft();
+        YAxis yAxis = lineChart.getAxisRight();
+
+        xAxis.setAxisMinimum(moodEntries.get(0).getX());
+        xAxis.setAxisMaximum(moodEntries.get(moodEntries.size() - 1).getX());
         xAxis.setValueFormatter(new ValueFormatter() {
             @Override
             public String getAxisLabel(float value, AxisBase axis) {
-                long timestamp = System.currentTimeMillis() - ((long) value * 24 * 60 * 60 * 1000);
+                int dayIndex = Math.round(value);
                 Calendar calendar = Calendar.getInstance();
-                calendar.setTimeInMillis(timestamp);
-                SimpleDateFormat sdf = new SimpleDateFormat("E", Locale.getDefault());
-                return sdf.format(calendar.getTime());
+                calendar.add(Calendar.DAY_OF_YEAR, -(6 - dayIndex));
+
+                SimpleDateFormat dateFormat = new SimpleDateFormat("EEE", Locale.getDefault());
+                return dateFormat.format(calendar.getTime());
             }
         });
 
         xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
+        xAxis.setGranularity(1f);
+        xAxis.setGranularityEnabled(true);
+
         yAxis.setAxisMinimum(-4f);
         yAxis.setAxisMaximum(4f);
         yAxis.setValueFormatter(new Board.MoodValueFormatter());
@@ -187,14 +196,6 @@ public class Board extends BaseActivity {
             }
             return "";
         }
-    }
-
-    private int calculateIndex(long timestamp) {
-        long difference = System.currentTimeMillis() - timestamp;
-        if (difference < 0) {
-            return 0;
-        }
-        return (int) (difference / (24 * 60 * 60 * 1000));
     }
 
     private void mainViev(){

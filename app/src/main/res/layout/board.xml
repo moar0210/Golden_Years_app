@@ -13,7 +13,6 @@
         android:layout_marginTop="-50dp"
         android:src="@drawable/arrowleft" />
 
-
     <Button
         android:id="@+id/leaderboard_button"
         android:layout_width="wrap_content"
@@ -32,6 +31,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="80dp"
+        android:layout_centerHorizontal="true"
         android:text="Mood trend the last week"
         android:textSize="24sp"
         android:textStyle="bold"/>
@@ -41,10 +41,6 @@
         android:layout_width="match_parent"
         android:layout_marginTop="100dp"
         android:layout_height="300dp" />
-
-
-
-
 
     <LinearLayout
         android:id="@+id/navigation_bar"

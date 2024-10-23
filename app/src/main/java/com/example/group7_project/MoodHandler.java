@@ -41,7 +41,6 @@ public class MoodHandler extends AppCompatActivity {
     FirebaseDatabase database;
     DatabaseReference databaseRef;
     ImageView happy, energetic, satisfied, relaxed, neutral, worried, frustrated, tired, sad;
-    Button read;
     ImageView back;
 
     @Override
@@ -113,15 +112,6 @@ public class MoodHandler extends AppCompatActivity {
                         callback.onError(databaseError.getMessage());
                     }
                 });
-    }
-
-    public long getTimestampForDate(int year, int month, int day, boolean endOfDay) {
-        Calendar date = Calendar.getInstance();
-        date.set(Calendar.YEAR, year);
-        date.set(Calendar.MONTH, month - 1);
-        date.set(Calendar.DAY_OF_MONTH, day);
-        long time = date.getTimeInMillis();
-        return endOfDay ? getEndOfDay(time) : getStartOfDay(time);
     }
 
     public long getStartOfDay(long timestamp){

@@ -37,6 +37,7 @@ public class MainActivity extends BaseActivity {
     Button r_mood_button;
     LinearLayout mood_container;
     ImageView buttonActivity;
+    Button spon_activity_btn;
 
     StepCounterService stepCounterService;
     boolean bound = false;
@@ -102,6 +103,14 @@ public class MainActivity extends BaseActivity {
             }
         });
 
+        spon_activity_btn = findViewById(R.id.spon_activity_button);
+        spon_activity_btn.setOnClickListener(v -> {
+            Intent intent = new Intent(getApplicationContext(), ListOfActivities.class);
+            intent.putExtra("mode", "spontaneous");
+            startActivity(intent);
+            finish();
+        });
+
         r_mood_button = findViewById(R.id.register_mood_button);
         r_mood_button.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -121,6 +130,7 @@ public class MainActivity extends BaseActivity {
             startStepCounterService();
         }
     }
+
 
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {

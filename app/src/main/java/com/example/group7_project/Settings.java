@@ -23,8 +23,7 @@ public class Settings extends BaseActivity {
     RadioGroup radioTextSize;
     TextView textView;
     Button buttonLogout;
-    ImageView buttonBack, buttonActivity, buttonHome;
-    Button buttonLeaderboard;
+    ImageView buttonBack, buttonActivity, buttonHome, board ;
     int newSize;
 
     @Override
@@ -44,7 +43,8 @@ public class Settings extends BaseActivity {
         radioTextSize = findViewById(R.id.radio_group_text_size);
         textView = findViewById(R.id.text_view);
         buttonLogout = findViewById(R.id.btn_logout);
-        buttonLeaderboard = findViewById(R.id.button_leaderboard); // Initialisera leaderboard-knappen
+
+
 
         SharedPreferences preferences = getSharedPreferences("SettingsPrefs", MODE_PRIVATE);
         int savedTextSize = preferences.getInt("textSize", DEFAULT_SIZE);
@@ -78,13 +78,7 @@ public class Settings extends BaseActivity {
             }
         });
 
-        buttonLeaderboard.setOnClickListener(new View.OnClickListener() { // OnClickListener för leaderboard-knappen
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(getApplicationContext(), ViewLeaderboardActivity.class);
-                startActivity(intent);
-            }
-        });
+
 
         buttonActivity = findViewById(R.id.nav_goals);
         buttonActivity.setOnClickListener(new View.OnClickListener() {
@@ -95,6 +89,15 @@ public class Settings extends BaseActivity {
                 finish();
             }
         });
+        board = findViewById(R.id.nav_insights_activty);
+        board.setOnClickListener(view -> {
+            Intent intent = new Intent(Settings.this, Board.class);
+            startActivity(intent);
+            finish();
+        });
+
+
+
 
         buttonHome = findViewById(R.id.nav_home);
         buttonHome.setOnClickListener(new View.OnClickListener() {

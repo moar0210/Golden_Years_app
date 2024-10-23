@@ -28,6 +28,12 @@
             android:name=".MainActivity"
             android:exported="true"
             />
+        <activity
+            android:name=".Board"
+            android:exported="true"
+            />
+
+
 
         <activity android:name=".UserActivityHabbit" />
         <activity android:name=".ListOfActivities" />
@@ -49,13 +55,13 @@
 
         <activity
             android:name=".ActivityPage"
-            android:theme="@style/Theme.Material3.Light.NoActionBar"
+
             android:exported="true"/>
 
         <activity
             android:name=".Settings"
-            android:theme="@style/Theme.Material3.Light.NoActionBar"
-            android:exported="true"/>
+
+           />
 
         <activity
             android:name=".LoginActivity"

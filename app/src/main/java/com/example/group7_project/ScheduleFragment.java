@@ -2,8 +2,11 @@ package com.example.group7_project;
 
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -85,8 +88,11 @@ public class ScheduleFragment extends Fragment {
             activitiesRef = firebaseDatabase.getReference().child("activities").child(userId);
         }
 
-        currentWeekCalendar = Calendar.getInstance();  // Force UTC
+        currentWeekCalendar = Calendar.getInstance();
         setWeekDateRange();
+        SharedPreferences preferences = requireContext().getSharedPreferences("SettingsPrefs", Context.MODE_PRIVATE);
+        int savedTextSize = preferences.getInt("textSize", 18);
+        tvWeekDateRange.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
 
         btnPreviousWeek.setOnClickListener(v -> {
             currentWeekCalendar.add(Calendar.WEEK_OF_YEAR, -1);
@@ -101,7 +107,7 @@ public class ScheduleFragment extends Fragment {
         });
 
         btnToday.setOnClickListener(v -> {
-            currentWeekCalendar = Calendar.getInstance();  // Reset to the current week
+            currentWeekCalendar = Calendar.getInstance();
             setWeekDateRange();
             loadActivities();
         });
@@ -172,7 +178,7 @@ public class ScheduleFragment extends Fragment {
     }
 
     private void handleActivityRepetitions(Activity activity, String activityKey) {
-        String dueDateString = activity.getDate();  // Actual due date (YYYY-MM-DD)
+        String dueDateString = activity.getDate();
         try {
             LocalDate activityDate = LocalDate.parse(dueDateString, DateTimeFormatter.ofPattern("yyyy-MM-dd"));
 
@@ -191,26 +197,18 @@ public class ScheduleFragment extends Fragment {
         activityView.setText("\u2022 " + activity.getName());
         activityView.setPadding(16, 8, 16, 8);
 
-        activityView.setTextSize(18);
+        SharedPreferences preferences = requireContext().getSharedPreferences("SettingsPrefs", Context.MODE_PRIVATE);
+        int savedTextSize = preferences.getInt("textSize", 18);
+        activityView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
+
         LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, // Width
-                LinearLayout.LayoutParams.WRAP_CONTENT  // Height
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
         );
-
-        // Set margins (in pixels)
-        int marginLeft = 0;   // Left margin
-        int marginTop = 16;     // Top margin
-        int marginRight = 0;  // Right margin
-        int marginBottom = 16;  // Bottom margin
-
-        // Apply the margins
-        layoutParams.setMargins(marginLeft, marginTop, marginRight, marginBottom);
-
-        // Set LayoutParams to the activityView
+        layoutParams.setMargins(0, 16, 0, 16);
         activityView.setLayoutParams(layoutParams);
 
 
-        // strikethrough for done activities
         if (activity.isDone()) {
             activityView.setPaintFlags(activityView.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
         }
@@ -406,7 +404,6 @@ public class ScheduleFragment extends Fragment {
 
         if (interval == Integer.MAX_VALUE) {
             if (!hasTodayActivity) {
-                // Create a new activity for today
                 Activity newActivity = new Activity();
                 newActivity.setName(activitiesList.get(0).second.getName());
                 newActivity.setDate(today.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
@@ -426,7 +423,6 @@ public class ScheduleFragment extends Fragment {
 
         while (!date.isAfter(today.plusDays(90))) {
             if (date.equals(today) && hasTodayActivity) {
-                // Do not create a duplicate for today
             } else {
                 Activity newActivity = new Activity();
                 newActivity.setName(activitiesList.get(0).second.getName());

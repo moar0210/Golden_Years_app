@@ -5,11 +5,15 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+import android.widget.ImageView;
 import android.widget.TextView;
 
+import com.example.group7_project.Board;
 import com.example.group7_project.R;
+import com.example.group7_project.UserActivityHabbit;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -33,13 +37,14 @@ public class ViewLeaderboardActivity extends AppCompatActivity {
     private RecyclerView activity1Leaderboard, activity2Leaderboard, activity3Leaderboard;
     private TextView activity1Name, activity2Name, activity3Name;
     private LeaderboardAdapter activity1Adapter, activity2Adapter, activity3Adapter;
+    ImageView backbutton;
 
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_view_leaderboard);
-
+        backbutton =findViewById(R.id.back_button_for_leaderboard);
         // Leaderboard over all users for all activities combined. (TOP 10)
         leaderboardRecyclerView = findViewById(R.id.leaderboard_recycler_view);
         leaderboardRecyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -64,6 +69,13 @@ public class ViewLeaderboardActivity extends AppCompatActivity {
         activity1Leaderboard.setAdapter(activity1Adapter);
         activity2Leaderboard.setAdapter(activity2Adapter);
         activity3Leaderboard.setAdapter(activity3Adapter);
+
+
+        backbutton.setOnClickListener(v -> {
+            Intent intent = new Intent(getApplicationContext(), Board.class);
+            startActivity(intent);
+            finish();
+        });
 
 
         databaseReference = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app").getReference("activities");

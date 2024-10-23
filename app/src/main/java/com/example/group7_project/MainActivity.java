@@ -52,6 +52,7 @@ public class MainActivity extends BaseActivity {
     LinearLayout mood_container;
     ImageView buttonActivity;
     ImageView board;
+    Button spon_activity_btn;
 
     LinearLayout todaysActivitiesLayout, upcomingGoalsLayout;
 
@@ -105,6 +106,23 @@ public class MainActivity extends BaseActivity {
         TextView dateTextView = findViewById(R.id.date_text);
         String currentDate = new SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault()).format(new Date());
         dateTextView.setText(currentDate);
+
+        spon_activity_btn = findViewById(R.id.spon_activity_button);
+
+        spon_activity_btn.setOnClickListener(v -> {
+
+            Intent intent = new Intent(getApplicationContext(), ListOfActivities.class);
+
+            intent.putExtra("mode", "spontaneous");
+
+            startActivity(intent);
+
+            finish();
+
+        });
+
+
+
 
         stepCountTextView = findViewById(R.id.stepCountTextView);
 

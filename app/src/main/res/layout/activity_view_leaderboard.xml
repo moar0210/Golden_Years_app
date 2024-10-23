@@ -28,7 +28,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Top Player"
+            android:text="Top Player one month back"
             android:textSize="24sp"
             android:textStyle="bold"
             android:textColor="#000000"

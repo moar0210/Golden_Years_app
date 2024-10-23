@@ -6,11 +6,14 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
 
-import com.example.group7_project.R;
 import com.github.mikephil.charting.charts.LineChart;
+import com.github.mikephil.charting.components.AxisBase;
+import com.github.mikephil.charting.components.XAxis;
+import com.github.mikephil.charting.components.YAxis;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
+import com.github.mikephil.charting.formatter.ValueFormatter;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -18,8 +21,11 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
 public class Dashboard extends AppCompatActivity {
 
@@ -33,11 +39,11 @@ public class Dashboard extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dashboard);
 
-        lineChart = findViewById(R.id.line_chart); // Ensure this ID matches your layout
+        lineChart = findViewById(R.id.line_chart);
+        lineChart.getAxisRight().setEnabled(false);
         auth = FirebaseAuth.getInstance();
         database = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
 
-        // Initialize Firebase database reference for moods
         if (auth.getCurrentUser() != null) {
             String uID = auth.getCurrentUser().getUid();
             moodDatabaseRef = database.getReference("moods/" + uID);
@@ -57,11 +63,9 @@ public class Dashboard extends AppCompatActivity {
                         for (DataSnapshot moodSnapshot : daySnapshot.getChildren()) {
                             Integer moodValue = moodSnapshot.child("mood").getValue(Integer.class);
                             if (moodValue != null) {
-                                // Assume daySnapshot's key is the timestamp for the mood
                                 long timestamp = Long.parseLong(daySnapshot.getKey());
                                 int index = calculateIndex(timestamp);
 
-                                // Ensure index is non-negative
                                 if (index >= 0) {
                                     moodEntries.add(new Entry(index, moodValue));
                                 } else {
@@ -70,7 +74,6 @@ public class Dashboard extends AppCompatActivity {
                             }
                         }
                     }
-                    // Sort moodEntries by x-value (timestamp)
                     moodEntries.sort((entry1, entry2) -> Float.compare(entry1.getX(), entry2.getX()));
                     updateChart(moodEntries);
                 } else {
@@ -86,18 +89,65 @@ public class Dashboard extends AppCompatActivity {
     }
 
     private void updateChart(List<Entry> moodEntries) {
-        LineDataSet dataSet = new LineDataSet(moodEntries, "Mood Data");
+        LineDataSet dataSet = new LineDataSet(moodEntries, "Average Mood");
         dataSet.setColor(Color.RED);
+        dataSet.setCircleColor(Color.BLACK);
+        dataSet.setCircleHoleColor(Color.BLACK);
         dataSet.setValueTextColor(Color.BLACK);
+        dataSet.setValueTextColor(Color.WHITE);
+
         LineData lineData = new LineData(dataSet);
         lineChart.setData(lineData);
-        lineChart.invalidate(); // Refresh the chart
+        lineChart.getDescription().setEnabled(false);
+
+        XAxis xAxis = lineChart.getXAxis();
+        YAxis yAxis = lineChart.getAxisLeft();
+        xAxis.setValueFormatter(new ValueFormatter() {
+            @Override
+            public String getAxisLabel(float value, AxisBase axis) {
+                long timestamp = System.currentTimeMillis() - ((long) value * 24 * 60 * 60 * 1000);
+                Calendar calendar = Calendar.getInstance();
+                calendar.setTimeInMillis(timestamp);
+                SimpleDateFormat sdf = new SimpleDateFormat("E", Locale.getDefault());
+                return sdf.format(calendar.getTime());
+            }
+        });
+
+        xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
+        yAxis.setAxisMinimum(-4f);
+        yAxis.setAxisMaximum(4f);
+        yAxis.setValueFormatter(new MoodValueFormatter());
+
+        lineChart.invalidate();
+    }
+
+    class MoodValueFormatter extends ValueFormatter {
+        private final String[] moods = {
+                "Sad",          // -4
+                "Tired",        // -3
+                "Frustrated",   // -2
+                "Worried",      // -1
+                "Neutral",      // 0
+                "Relaxed",      // 1
+                "Satisfied",    // 2
+                "Energetic",    // 3
+                "Happy"         // 4
+        };
+
+        @Override
+        public String getAxisLabel(float value, AxisBase axis) {
+            int index = Math.round(value);
+            if (index >= -4 && index <= 4) {
+                return moods[index + 4];
+            }
+            return "";
+        }
     }
 
     private int calculateIndex(long timestamp) {
         long difference = System.currentTimeMillis() - timestamp;
         if (difference < 0) {
-            return 0; // or any other default index that makes sense for your chart
+            return 0;
         }
         return (int) (difference / (24 * 60 * 60 * 1000));
     }

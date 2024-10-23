@@ -28,6 +28,14 @@
             android:name=".MainActivity"
             android:exported="true"
             />
+        <activity
+            android:name=".Board"
+            android:exported="true"
+            />
+        <activity
+            android:name=".Leaderboard"
+            android:exported="true"
+            />
 
 
         <activity android:name=".UserActivityHabbit" />

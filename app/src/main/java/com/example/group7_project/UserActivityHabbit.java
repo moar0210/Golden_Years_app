@@ -28,6 +28,7 @@ public class UserActivityHabbit extends BaseActivity {
         Button getStartedButton = findViewById(R.id.get_started_button);
         ImageView nav_insights = findViewById(R.id.nav_home);
         ImageView buttonSettings = findViewById(R.id.nav_settings);
+        ImageView board = findViewById(R.id.nav_insights_activty);;
 
 
         if (user == null) {
@@ -40,6 +41,11 @@ public class UserActivityHabbit extends BaseActivity {
                     .commit();
         }
 
+        board.setOnClickListener(view -> {
+            Intent intent = new Intent(UserActivityHabbit.this, Board.class);
+            startActivity(intent);
+            finish();
+        });
 
         getStartedButton.setOnClickListener(new View.OnClickListener() {
             @Override

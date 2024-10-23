@@ -64,14 +64,7 @@
         android:textColor="#FFFFFF"
         android:backgroundTint="#4086f4"
         android:textSize="18sp" />
-    <Button
-        android:id="@+id/button_leaderboard"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/btn_logout"
-        android:layout_centerHorizontal="true"
-        android:layout_marginTop="16dp"
-        android:text="Leaderboard" />
+
 
     <LinearLayout
         android:id="@+id/navigation_bar"

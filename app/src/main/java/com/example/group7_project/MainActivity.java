@@ -51,6 +51,7 @@ public class MainActivity extends BaseActivity {
     Button r_mood_button;
     LinearLayout mood_container;
     ImageView buttonActivity;
+    ImageView board;
 
     LinearLayout todaysActivitiesLayout, upcomingGoalsLayout;
 
@@ -100,6 +101,7 @@ public class MainActivity extends BaseActivity {
         textView = findViewById(R.id.username_text);
         buttonActivity = findViewById(R.id.nav_goals);
         mood_container = findViewById(R.id.mood_container);
+        board = findViewById(R.id.nav_insights);
         TextView dateTextView = findViewById(R.id.date_text);
         String currentDate = new SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault()).format(new Date());
         dateTextView.setText(currentDate);
@@ -109,6 +111,11 @@ public class MainActivity extends BaseActivity {
         if (user != null) {
             textView.setText(user.getDisplayName());
         }
+        board.setOnClickListener(view -> {
+            Intent intent = new Intent(MainActivity.this, Board.class);
+            startActivity(intent);
+            finish();
+        });
 
         setting.setOnClickListener(view -> {
             Intent intent = new Intent(MainActivity.this, Settings.class);

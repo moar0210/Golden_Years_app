@@ -39,18 +39,17 @@ public class ViewLeaderboardActivity extends AppCompatActivity {
     private LeaderboardAdapter activity1Adapter, activity2Adapter, activity3Adapter;
     ImageView backbutton;
 
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_view_leaderboard);
-        backbutton =findViewById(R.id.back_button_for_leaderboard);
+        backbutton = findViewById(R.id.back_button_for_leaderboard);
+
         // Leaderboard over all users for all activities combined. (TOP 10)
         leaderboardRecyclerView = findViewById(R.id.leaderboard_recycler_view);
         leaderboardRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         leaderboardAdapter = new LeaderboardAdapter();
         leaderboardRecyclerView.setAdapter(leaderboardAdapter);
-
 
         // Leaderboard for the top 3 most popular activities. (TOP 5)
         activity1Leaderboard = findViewById(R.id.activity1_leaderboard);
@@ -70,13 +69,11 @@ public class ViewLeaderboardActivity extends AppCompatActivity {
         activity2Leaderboard.setAdapter(activity2Adapter);
         activity3Leaderboard.setAdapter(activity3Adapter);
 
-
         backbutton.setOnClickListener(v -> {
             Intent intent = new Intent(getApplicationContext(), Board.class);
             startActivity(intent);
             finish();
         });
-
 
         databaseReference = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app").getReference("activities");
         databaseReference.addValueEventListener(new ValueEventListener() {
@@ -85,15 +82,20 @@ public class ViewLeaderboardActivity extends AppCompatActivity {
                 List<UserScoreActivity> userScores = new ArrayList<>();
                 Map<String, Integer> userTotalScores = new HashMap<>();
 
-                // Get the total points per user.
+                long oneMonthAgo = System.currentTimeMillis() - (30L * 24 * 60 * 60 * 1000); // Timestamp for a mounth back.
+
+                // Get the total points for each user.
                 for (DataSnapshot userSnapshot : dataSnapshot.getChildren()) {
                     String userId = userSnapshot.getKey();
                     int totalScore = 0;
 
                     for (DataSnapshot activitySnapshot : userSnapshot.getChildren()) {
                         if (activitySnapshot.child("done").getValue(Boolean.class)) {
-                            int activityScore = activitySnapshot.child("points").getValue(Integer.class);
-                            totalScore += activityScore;
+                            long activityTimestamp = activitySnapshot.child("timestamp").getValue(Long.class);
+                            if (activityTimestamp >= oneMonthAgo) {
+                                int activityScore = activitySnapshot.child("points").getValue(Integer.class);
+                                totalScore += activityScore;
+                            }
                         }
                     }
                     userTotalScores.put(userId, totalScore);
@@ -125,8 +127,11 @@ public class ViewLeaderboardActivity extends AppCompatActivity {
                         for (DataSnapshot userSnapshot : dataSnapshot.getChildren()) {
                             for (DataSnapshot activitySnapshot : userSnapshot.getChildren()) {
                                 if (activitySnapshot.child("done").getValue(Boolean.class)) {
-                                    String activityName = activitySnapshot.child("name").getValue(String.class);
-                                    activityPopularity.put(activityName, activityPopularity.getOrDefault(activityName, 0) + 1);
+                                    long activityTimestamp = activitySnapshot.child("timestamp").getValue(Long.class); // Anta att du har en "timestamp" fält
+                                    if (activityTimestamp >= oneMonthAgo) { // Kontrollera om aktiviteten är inom en månad
+                                        String activityName = activitySnapshot.child("name").getValue(String.class);
+                                        activityPopularity.put(activityName, activityPopularity.getOrDefault(activityName, 0) + 1);
+                                    }
                                 }
                             }
                         }
@@ -149,13 +154,16 @@ public class ViewLeaderboardActivity extends AppCompatActivity {
                                 for (DataSnapshot activitySnapshot : userSnapshot.getChildren()) {
                                     if (activitySnapshot.child("done").getValue(Boolean.class) &&
                                             activitySnapshot.child("name").getValue(String.class).equals(activityName)) {
-                                        activityScore += activitySnapshot.child("points").getValue(Integer.class);
+                                        long activityTimestamp = activitySnapshot.child("timestamp").getValue(Long.class); // Anta att du har en "timestamp" fält
+                                        if (activityTimestamp >= oneMonthAgo) { // Kontrollera om aktiviteten är inom en månad
+                                            activityScore += activitySnapshot.child("points").getValue(Integer.class);
+                                        }
                                     }
                                 }
 
                                 if (activityScore > 0) {
                                     // Get the username to display.
-                                    String userName = userId; // Default to userId
+                                    String userName = userId; // If username is missing then use USERID.
                                     if (usersSnapshot.hasChild(userId) && usersSnapshot.child(userId).hasChild("name")) {
                                         userName = usersSnapshot.child(userId).child("name").getValue(String.class);
                                     }
@@ -167,13 +175,13 @@ public class ViewLeaderboardActivity extends AppCompatActivity {
 
                             if (i == 0) {
                                 activity1Name.setText(activityName);
-                                activity1Adapter.setUserScores(activityLeaderboard.subList(0, Math.min(activityLeaderboard.size(), 5))); // Use the newly calculated activityLeaderboard
+                                activity1Adapter.setUserScores(activityLeaderboard.subList(0, Math.min(activityLeaderboard.size(), 5)));
                             } else if (i == 1) {
                                 activity2Name.setText(activityName);
-                                activity2Adapter.setUserScores(activityLeaderboard.subList(0, Math.min(activityLeaderboard.size(), 5))); // Use the newly calculated activityLeaderboard
+                                activity2Adapter.setUserScores(activityLeaderboard.subList(0, Math.min(activityLeaderboard.size(), 5)));
                             } else if (i == 2) {
                                 activity3Name.setText(activityName);
-                                activity3Adapter.setUserScores(activityLeaderboard.subList(0, Math.min(activityLeaderboard.size(), 5))); // Use the newly calculated activityLeaderboard
+                                activity3Adapter.setUserScores(activityLeaderboard.subList(0, Math.min(activityLeaderboard.size(), 5)));
                             }
                             i++;
                         }

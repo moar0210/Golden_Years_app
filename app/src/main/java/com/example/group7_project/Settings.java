@@ -12,6 +12,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.group7_project.leaderboard.ViewLeaderboardActivity;
 import com.google.firebase.auth.FirebaseAuth;
 
 public class Settings extends BaseActivity {
@@ -22,7 +23,7 @@ public class Settings extends BaseActivity {
     RadioGroup radioTextSize;
     TextView textView;
     Button buttonLogout;
-    ImageView buttonBack, buttonActivity, buttonHome;
+    ImageView buttonBack, buttonActivity, buttonHome, board ;
     int newSize;
 
     @Override
@@ -42,6 +43,8 @@ public class Settings extends BaseActivity {
         radioTextSize = findViewById(R.id.radio_group_text_size);
         textView = findViewById(R.id.text_view);
         buttonLogout = findViewById(R.id.btn_logout);
+
+
 
         SharedPreferences preferences = getSharedPreferences("SettingsPrefs", MODE_PRIVATE);
         int savedTextSize = preferences.getInt("textSize", DEFAULT_SIZE);
@@ -75,6 +78,8 @@ public class Settings extends BaseActivity {
             }
         });
 
+
+
         buttonActivity = findViewById(R.id.nav_goals);
         buttonActivity.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -84,6 +89,15 @@ public class Settings extends BaseActivity {
                 finish();
             }
         });
+        board = findViewById(R.id.nav_insights_activty);
+        board.setOnClickListener(view -> {
+            Intent intent = new Intent(Settings.this, Board.class);
+            startActivity(intent);
+            finish();
+        });
+
+
+
 
         buttonHome = findViewById(R.id.nav_home);
         buttonHome.setOnClickListener(new View.OnClickListener() {

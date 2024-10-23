@@ -17,7 +17,8 @@
         android:layout_gravity="start"
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
-        android:src="@drawable/arrowleft" />
+        android:src="@drawable/arrowleft"
+        />
 
     <ImageView
         android:id="@+id/logoIcon"
@@ -127,12 +128,22 @@
             android:inputType="none" />
     </com.google.android.material.textfield.TextInputLayout>
 
+
     <!-- RadioGroup for Gender -->
     <RadioGroup
         android:id="@+id/radio_group_gender"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Gender: "
+            android:textSize="20sp"
+            android:layout_marginBottom="8dp"
+            android:layout_marginLeft="1dp"
+            android:textStyle="bold" />
+
 
         <RadioButton
             android:id="@+id/radio_male"

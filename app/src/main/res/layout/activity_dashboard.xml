@@ -7,7 +7,7 @@
     android:padding="16dp">
 
     <ImageView
-        android:id="@+id/back_button_mood"
+        android:id="@+id/back_button_dash"
         android:layout_width="48dp"
         android:layout_height="wrap_content"
         android:layout_gravity="start"

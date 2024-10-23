@@ -5,18 +5,22 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.util.Log;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
@@ -24,9 +28,19 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 public class MainActivity extends BaseActivity {
 
@@ -37,6 +51,13 @@ public class MainActivity extends BaseActivity {
     Button r_mood_button;
     LinearLayout mood_container;
     ImageView buttonActivity;
+    ImageView board;
+
+    LinearLayout todaysActivitiesLayout, upcomingGoalsLayout;
+
+
+    private FirebaseDatabase firebaseDatabase;
+    private DatabaseReference activitiesRef;
 
     StepCounterService stepCounterService;
     boolean bound = false;
@@ -67,49 +88,52 @@ public class MainActivity extends BaseActivity {
 
         auth = FirebaseAuth.getInstance();
         user = auth.getCurrentUser();
+
+        firebaseDatabase = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
+        if (user != null) {
+            String userId = user.getUid();
+            activitiesRef = firebaseDatabase.getReference().child("activities").child(userId);
+        } else {
+            loginView();
+        }
+
         setting = findViewById(R.id.nav_settings);
         textView = findViewById(R.id.username_text);
         buttonActivity = findViewById(R.id.nav_goals);
         mood_container = findViewById(R.id.mood_container);
+        board = findViewById(R.id.nav_insights);
         TextView dateTextView = findViewById(R.id.date_text);
         String currentDate = new SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault()).format(new Date());
         dateTextView.setText(currentDate);
 
         stepCountTextView = findViewById(R.id.stepCountTextView);
 
-        if (user == null) {
-            loginView();
-        } else {
+        if (user != null) {
             textView.setText(user.getDisplayName());
         }
-
-        setting.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-
-                Intent intent = new Intent(MainActivity.this, Settings.class);
-                startActivity(intent);
-                finish();
-            }
+        board.setOnClickListener(view -> {
+            Intent intent = new Intent(MainActivity.this, Board.class);
+            startActivity(intent);
+            finish();
         });
 
-        buttonActivity.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent intent = new Intent(getApplicationContext(), UserActivityHabbit.class);
-                startActivity(intent);
-                finish();
-            }
+        setting.setOnClickListener(view -> {
+            Intent intent = new Intent(MainActivity.this, Settings.class);
+            startActivity(intent);
+            finish();
+        });
+
+        buttonActivity.setOnClickListener(view -> {
+            Intent intent = new Intent(getApplicationContext(), UserActivityHabbit.class);
+            startActivity(intent);
+            finish();
         });
 
         r_mood_button = findViewById(R.id.register_mood_button);
-        r_mood_button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent intent = new Intent(getApplicationContext(), MoodHandler.class);
-                startActivity(intent);
-                finish();
-            }
+        r_mood_button.setOnClickListener(view -> {
+            Intent intent = new Intent(getApplicationContext(), MoodHandler.class);
+            startActivity(intent);
+            finish();
         });
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION)
@@ -120,11 +144,146 @@ public class MainActivity extends BaseActivity {
         } else {
             startStepCounterService();
         }
+
+        todaysActivitiesLayout = findViewById(R.id.todays_activities_layout);
+        upcomingGoalsLayout = findViewById(R.id.upcoming_goals_layout);
+
+        if (todaysActivitiesLayout == null) {
+            Log.e("MainActivity", "todaysActivitiesLayout is null! Check your XML layout.");
+        } else {
+            loadTodaysActivities();
+            loadUpcomingActivities();
+
+        }
+        SharedPreferences preferences = getSharedPreferences("SettingsPrefs", MODE_PRIVATE);
+        int savedTextSize = preferences.getInt("textSize", 20);
+
+        dateTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
+
+        textView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
+
+        stepCountTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
+    }
+
+
+    private void loadTodaysActivities() {
+        todaysActivitiesLayout.removeAllViews();
+
+        if (user == null) {
+            Log.e("MainActivity", "User is not authenticated");
+            return;
+        }
+
+        activitiesRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                for (DataSnapshot activitySnapshot : dataSnapshot.getChildren()) {
+                    Activity activity = activitySnapshot.getValue(Activity.class);
+                    String activityKey = activitySnapshot.getKey();
+
+                    if (activity != null) {
+                        handleActivityForToday(activity, activityKey);
+                    }
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError databaseError) {
+                Log.e("MainActivity", "Failed to load activities: " + databaseError.getMessage());
+            }
+        });
+    }
+
+    private void handleActivityForToday(Activity activity, String activityKey) {
+        String dueDateString = activity.getDate();
+
+        try {
+            LocalDate activityDate = LocalDate.parse(dueDateString, DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+            if (isDateToday(activityDate)) {
+                addActivityToToday(activity, activityKey);
+            }
+        } catch (DateTimeParseException e) {
+            Log.e("MainActivity", "Error parsing due date: " + dueDateString, e);
+        }
+    }
+
+    private boolean isDateToday(LocalDate date) {
+        LocalDate today = LocalDate.now(ZoneId.systemDefault());
+        return date.isEqual(today);
+    }
+
+    private void addActivityToToday(Activity activity, String activityKey) {
+
+        LinearLayout taskLayout = new LinearLayout(this);
+        taskLayout.setOrientation(LinearLayout.HORIZONTAL);
+        taskLayout.setPadding(40, 20, 40, 20);
+
+
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(
+                900, 200
+        );
+        layoutParams.setMargins(0, 0, 0, 16);
+        taskLayout.setLayoutParams(layoutParams);
+
+
+        TextView activityTextView = new TextView(this);
+        activityTextView.setLayoutParams(new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.9f));
+        activityTextView.setText(activity.getName());
+        activityTextView.setTextColor(0xFF333333);
+        activityTextView.setPadding(16, 30, 16, 16);
+
+        SharedPreferences preferences = getSharedPreferences("SettingsPrefs", MODE_PRIVATE);
+        int savedTextSize = preferences.getInt("textSize", 20);
+        activityTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
+
+        CheckBox checkBox = new CheckBox(this);
+        checkBox.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        checkBox.setButtonDrawable(R.drawable.checkbox_selector);
+        checkBox.setPadding(16, 16, 16, 16);
+
+        if (activity.isDone()) {
+            checkBox.setChecked(true);
+        }
+
+        taskLayout.setBackgroundResource(R.drawable.border_layout);
+
+        taskLayout.addView(activityTextView);
+        taskLayout.addView(checkBox);
+
+        todaysActivitiesLayout.addView(taskLayout);
+
+        checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) {
+                markAsDone(activityKey);
+            } else {
+                markAsUndone(activityKey);
+            }
+        });
+    }
+
+
+    private void markAsDone(String activityKey) {
+        activitiesRef.child(activityKey).child("done").setValue(true)
+                .addOnSuccessListener(aVoid -> {
+                    Toast.makeText(getApplicationContext(), "Marked as done", Toast.LENGTH_SHORT).show();
+                })
+                .addOnFailureListener(e -> Toast.makeText(getApplicationContext(), "Failed to mark as done", Toast.LENGTH_SHORT).show());
+    }
+
+    private void markAsUndone(String activityKey) {
+        activitiesRef.child(activityKey).child("done").setValue(false)
+                .addOnSuccessListener(aVoid -> {
+                    Toast.makeText(getApplicationContext(), "Marked as undone", Toast.LENGTH_SHORT).show();
+                })
+                .addOnFailureListener(e -> Toast.makeText(getApplicationContext(), "Failed to mark as undone", Toast.LENGTH_SHORT).show());
     }
 
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
         if (requestCode == PERMISSION_REQUEST_ACTIVITY_RECOGNITION) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 startStepCounterService();
@@ -172,4 +331,127 @@ public class MainActivity extends BaseActivity {
         startActivity(intent);
         finish();
     }
+
+
+    private void loadUpcomingActivities() {
+        upcomingGoalsLayout.removeAllViews();
+
+        if (user == null) {
+            Log.e("MainActivity", "User is not authenticated");
+            return;
+        }
+
+        activitiesRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                for (int i = 1; i <= 7; i++) {
+                    LocalDate date = LocalDate.now().plusDays(i);
+                    LinearLayout dayLayout = new LinearLayout(MainActivity.this);
+                    boolean hasActivityForDate = false;
+
+                    for (DataSnapshot activitySnapshot : dataSnapshot.getChildren()) {
+                        Activity activity = activitySnapshot.getValue(Activity.class);
+                        if (activity != null && isActivityOnDate(activity, date)) {
+                            if (!hasActivityForDate) {
+                                String dayOfWeek = date.format(DateTimeFormatter.ofPattern("EEEE", Locale.getDefault()));
+                                String dateString = dayOfWeek + ", " + date.format(DateTimeFormatter.ofPattern("MMMM dd, yyyy"));
+                                dayLayout = createDayLayout(dateString);
+                            }
+                            hasActivityForDate = true;
+                            addActivityToUpcoming(dayLayout, activity, activitySnapshot.getKey());
+                        }
+                    }
+
+                    if (hasActivityForDate) {
+                        upcomingGoalsLayout.addView(dayLayout);
+                    }
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError databaseError) {
+                Log.e("MainActivity", "Failed to load activities: " + databaseError.getMessage());
+            }
+        });
+    }
+
+
+    private boolean isActivityOnDate(Activity activity, LocalDate date) {
+        try {
+            LocalDate activityDate = LocalDate.parse(activity.getDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+            return activityDate.isEqual(date);
+        } catch (DateTimeParseException e) {
+            Log.e("MainActivity", "Error parsing activity date: " + activity.getDate(), e);
+            return false;
+        }
+    }
+
+    private LinearLayout createDayLayout(String date) {
+        LinearLayout dayLayout = new LinearLayout(this);
+        dayLayout.setOrientation(LinearLayout.VERTICAL);
+        dayLayout.setPadding(16, 16, 16, 16);
+
+        TextView dateTextView = new TextView(this);
+        dateTextView.setText(date);
+        dateTextView.setTypeface(null, Typeface.BOLD);
+        dateTextView.setTextColor(0xFF333333);
+
+        SharedPreferences preferences = getSharedPreferences("SettingsPrefs", MODE_PRIVATE);
+        int savedTextSize = preferences.getInt("textSize", 18);
+        dateTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
+
+        dayLayout.addView(dateTextView);
+
+        return dayLayout;
+    }
+
+    private void addActivityToUpcoming(LinearLayout dayLayout, Activity activity, String activityKey) {
+        LinearLayout taskLayout = new LinearLayout(this);
+        taskLayout.setOrientation(LinearLayout.HORIZONTAL);
+        taskLayout.setPadding(40, 20, 40, 20);
+
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(
+                870, 200
+        );
+        layoutParams.setMargins(0, 0, 0, 16);
+        taskLayout.setLayoutParams(layoutParams);
+
+        TextView activityTextView = new TextView(this);
+        activityTextView.setLayoutParams(new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.9f));
+        activityTextView.setText(activity.getName());
+        activityTextView.setTextColor(0xFF333333);
+        activityTextView.setPadding(16, 30, 16, 16);
+
+        SharedPreferences preferences = getSharedPreferences("SettingsPrefs", MODE_PRIVATE);
+        int savedTextSize = preferences.getInt("textSize", 20);
+        activityTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
+
+        CheckBox checkBox = new CheckBox(this);
+        checkBox.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        checkBox.setButtonDrawable(R.drawable.checkbox_selector);
+        checkBox.setPadding(16, 16, 16, 16);
+
+        if (activity.isDone()) {
+            checkBox.setChecked(true);
+        }
+
+        taskLayout.setBackgroundResource(R.drawable.border_layout);
+
+        taskLayout.addView(activityTextView);
+        taskLayout.addView(checkBox);
+
+        dayLayout.addView(taskLayout);
+
+        checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (isChecked) {
+                markAsDone(activityKey);
+            } else {
+                markAsUndone(activityKey);
+            }
+        });
+    }
+
+
 }

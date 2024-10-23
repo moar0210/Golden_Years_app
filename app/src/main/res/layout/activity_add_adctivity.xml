@@ -120,17 +120,20 @@
 
     </RadioGroup>
 
+
     <Button
         android:id="@+id/add_activity_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
-        android:layout_marginTop="40dp"
+        android:layout_marginTop="20dp"
         android:backgroundTint="#4285F4"
-        android:padding="30dp"
+        android:padding="15dp"
         android:text="Add activity"
         android:textColor="#FFFFFF"
         android:textStyle="bold"
-        android:textSize="20sp" />
+        android:textSize="16sp"
+    />
+
 
 </LinearLayout>

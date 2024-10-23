@@ -34,20 +34,22 @@
         <RadioButton
             android:id="@+id/radio_bigger_text"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Bigger text size"
+            android:layout_height="50dp"
+            android:text=" Bigger text size"
             android:textSize="30sp"
             android:textColor="#000000"
-            android:buttonTint="#000000" />
+            android:buttonTint="#000000"
+            android:button="@drawable/checkbox_selector"/>
 
         <RadioButton
             android:id="@+id/radio_medium_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Medium text size"
+            android:text=" Medium text size"
             android:textSize="20sp"
             android:textColor="#000000"
-            android:buttonTint="#000000" />
+            android:buttonTint="#000000"
+            android:button="@drawable/checkbox_selector"/>
 
     </RadioGroup>
 
@@ -62,14 +64,7 @@
         android:textColor="#FFFFFF"
         android:backgroundTint="#4086f4"
         android:textSize="18sp" />
-    <Button
-        android:id="@+id/button_leaderboard"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/btn_logout"
-        android:layout_centerHorizontal="true"
-        android:layout_marginTop="16dp"
-        android:text="Leaderboard" />
+
 
     <LinearLayout
         android:id="@+id/navigation_bar"
@@ -94,7 +89,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="#D3D3D3"
+
             android:src="@drawable/hearthicon" />
 
         <ImageView
@@ -109,6 +104,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:background="#D3D3D3"
             android:src="@drawable/settingicon" />
     </LinearLayout>
 

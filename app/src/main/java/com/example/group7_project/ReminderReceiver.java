@@ -37,10 +37,10 @@ public class ReminderReceiver extends BroadcastReceiver {
         }
 
         //Intent för att öppna MainActivity
-        Intent mainIntent = new Intent(context, MainActivity.class);
-        mainIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        Intent moodIntent = new Intent(context, MoodHandler.class);
+        moodIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         PendingIntent pendingIntent = PendingIntent.getActivity(
-                context, 0, mainIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                context, 0, moodIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
 
         //Skapa en Notification manager
@@ -56,17 +56,38 @@ public class ReminderReceiver extends BroadcastReceiver {
             notificationManager.createNotificationChannel(channel);
         }
 
-        // Bygg notisen
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, "reminder_channel")
-                .setSmallIcon(R.drawable.logon) //lägg till en ikon för vår app
-                .setContentTitle(reminderType.equals("morning") ? "God morgon!" : "God kväll!")
-                .setContentText("Hur mår du just nu?")
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setContentIntent(pendingIntent)
-                .setAutoCancel(true); // gör så notisen försvinner när användaren klickar på den
+        // Bygg notisen baserat på typen av påminnelse (morgon/kväll eller aktivitet)
 
 
-        // Visa notisen med olika ID för morgon och kväll så att de inte ersätter varandra
-        notificationManager.notify(reminderType.equals("morning") ? 1 : 2, builder.build());
+        NotificationCompat.Builder builder;
+        int notificationId;
+
+        if ("recurring_activity".equals(reminderType)) {
+            String activityName = intent.getStringExtra("activity_name");
+
+            builder = new NotificationCompat.Builder(context, "reminder_channel")
+                    .setSmallIcon(R.drawable.logon) // Lägg till en ikon för appen
+                    .setContentTitle("Dags för din aktivitet!")
+                    .setContentText("Glöm inte att göra: " + activityName)
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setContentIntent(pendingIntent)
+                    .setAutoCancel(true); // Gör så att notisen försvinner när användaren klickar på den
+
+            notificationId = activityName.hashCode();
+        } else {
+            builder = new NotificationCompat.Builder(context, "reminder_channel")
+                    .setSmallIcon(R.drawable.logon) //lägg till en ikon för vår app
+                    .setContentTitle(reminderType.equals("morning") ? "God morgon!" : "God kväll!")
+                    .setContentText("Hur mår du just nu?")
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setContentIntent(pendingIntent)
+                    .setAutoCancel(true); // gör så notisen försvinner när användaren klickar på den
+
+            notificationId = reminderType.equals("morning") ? 1 : 2;
+        }
+
+        // Visa notisen
+
+        notificationManager.notify(notificationId, builder.build());
     }
 }

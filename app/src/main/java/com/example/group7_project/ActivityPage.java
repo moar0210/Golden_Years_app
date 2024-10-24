@@ -1,7 +1,11 @@
 package com.example.group7_project;
 
+import android.app.AlarmManager;
 import android.app.DatePickerDialog;
+import android.app.PendingIntent;
+import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Button;
@@ -11,6 +15,7 @@ import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.provider.Settings;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -221,4 +226,58 @@ public class ActivityPage extends BaseActivity {
                     });
         }
     }
+
+    private void scheduleActivityReminder(String activityName, LocalDate activityDate, int hour, int minute){
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(Calendar.YEAR, activityDate.getYear());
+        calendar.set(Calendar.MONTH, activityDate.getMonthValue() - 1); // Månader i Java är 0-indexerade
+        calendar.set(Calendar.DAY_OF_MONTH, activityDate.getDayOfMonth());
+        calendar.set(Calendar.HOUR_OF_DAY, 15);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
+
+        if (Calendar.getInstance().after(calendar)) {
+            calendar.add(Calendar.DATE, 1);
+        }
+
+        Intent intent = new Intent(this, ReminderReceiver.class);
+        intent.putExtra("reminder_type", "recurring_activity");
+        intent.putExtra("activity_name", activityName);
+
+
+        PendingIntent pendingIntent = PendingIntent.getBroadcast(
+                this, activityName.hashCode(), intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (alarmManager != null && alarmManager.canScheduleExactAlarms()) {
+                alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        calendar.getTimeInMillis(),
+                        pendingIntent
+                );
+            } else {
+                requestExactAlarmPermission();
+            }
+        } else {
+            if (alarmManager != null) {
+                alarmManager.set(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pendingIntent);
+            }
+        }
+
+
+    }
+
+    private void requestExactAlarmPermission(){
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            try {
+                Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                startActivity(intent);
+            } catch (Exception e) {
+                Log.e("AlarmPermission", "Error requesting exact alarm permission", e);
+            }
+        }
+    }
+
 }

@@ -222,13 +222,10 @@ public class MainActivity extends BaseActivity {
     @SuppressLint("ScheduleExactAlarm")
     private void scheduleMorningReminder() {
         Calendar calendar = Calendar.getInstance();
-       // calendar.set(Calendar.HOUR_OF_DAY, 10);
-        //calendar.set(Calendar.MINUTE, 0);
-       // calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.HOUR_OF_DAY, 10);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
 
-        calendar.set(Calendar.SECOND, calendar.get(Calendar.SECOND) + 15);
-        calendar.set(Calendar.MILLISECOND, 0);
-        Log.d("MainActivity", "Scheduling morning reminder at: " + calendar.getTime());
         //repeat för varje dag
         if(Calendar.getInstance().after(calendar)) {
             calendar.add(Calendar.DATE, 1);

@@ -6,6 +6,12 @@
     android:background="#E0F7F7">
 
     <!-- Greeting Section -->
+    <TextView
+        android:id="@+id/textView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="E0F7FA" />
+
     <RelativeLayout
         android:id="@+id/greeting_section"
         android:layout_width="match_parent"
@@ -18,10 +24,19 @@
             android:id="@+id/hello_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Hello"
+            android:text="Hello,"
             android:textColor="#333333"
             android:textSize="24sp"
             android:textStyle="bold" />
+        <TextView
+            android:id="@+id/stepCountTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/date_text"
+            android:layout_alignStart="@id/date_text"
+            android:visibility="visible" />
+
+
         <TextView
             android:id="@+id/username_text"
             android:layout_width="wrap_content"
@@ -50,12 +65,9 @@
             android:layout_alignParentEnd="true"
             android:layout_alignParentTop="true"
             android:src="@drawable/bell2" />
+
+
     </RelativeLayout>
-    <TextView
-        android:id="@+id/stepCountTextView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="gone" />
 
     <!-- Scrollable Content Section -->
     <ScrollView
@@ -70,29 +82,28 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-
-            <!-- Goals Section -->
+            <!-- Existing Sections -->
             <LinearLayout
                 android:id="@+id/mood_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:gravity="center"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/mood_question"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginTop="16dp"
-                    android:text="How are you feeling right now?"
-                    android:textColor="#333333"
-                    android:textSize="18sp" />
+                android:orientation="vertical">
 
                 <Button
                     android:id="@+id/register_mood_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerHorizontal="true"
+                    android:backgroundTint="#FFFFFF"
+                    android:paddingLeft="70dp"
+                    android:paddingRight="70dp"
+                    android:stateListAnimator="@null"
+                    android:text="Register Mood"
+                    android:textColor="#000000" />
+                <Button
+                    android:id="@+id/spon_activity_button"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_centerHorizontal="true"
@@ -101,83 +112,67 @@
                     android:paddingLeft="70dp"
                     android:paddingRight="70dp"
                     android:stateListAnimator="@null"
-                    android:text="Register your mood now."
+                    android:text="Spontaneous Activty"
                     android:textColor="#000000" />
             </LinearLayout>
 
+            <!-- New Section for Today's Activities -->
             <TextView
-                android:id="@+id/goals_text"
+                android:id="@+id/todays_goals_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Today's goals:"
+                android:text="Today's Activities"
                 android:layout_marginTop="24dp"
                 android:layout_marginLeft="9dp"
                 android:textSize="20sp"
-                android:textColor="#333333" />
+                android:textColor="#333333"
+                android:textStyle="bold"/>
 
             <LinearLayout
-                android:id="@+id/goals_list"
+                android:id="@+id/todays_activities_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="#f7e0e0"
-                android:layout_marginTop="8dp">
+                android:background="#FBEAEA"
+                android:layout_marginTop="8dp"
+                android:padding="16dp">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_margin="8dp"
-                    android:background="@drawable/border_layout"
-                    android:padding="16dp"
-                    android:minHeight="50dp">
 
-                    <TextView
-                        android:id="@+id/goal_1"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Walking for 30 minutes"
-                        android:textSize="16sp"
-                        android:textColor="#333333" />
 
-                    <CheckBox
-                        android:id="@+id/goal_1_check"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:button="@drawable/checkbox_selector"
-                        android:padding="8dp" />
-                </LinearLayout>
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_margin="8dp"
-                    android:background="@drawable/border_layout"
-                    android:padding="16dp"
-                    android:minHeight="48dp">
 
-                    <TextView
-                        android:id="@+id/goal_2"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Reading for 60 minutes"
-                        android:textSize="16sp"
-                        android:textColor="#333333" />
 
-                    <CheckBox
-                        android:id="@+id/goal_2_check"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:button="@drawable/checkbox_selector"
-                        android:padding="8dp" />
-                </LinearLayout>
+                <!-- This layout will be filled dynamically in Java code -->
             </LinearLayout>
+
+
+            <!-- Existing Sections -->
+            <TextView
+                android:id="@+id/upcoming_goals_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Upcoming Activities"
+                android:layout_marginTop="24dp"
+                android:layout_marginLeft="9dp"
+                android:textSize="18sp"
+                android:textColor="#333333"
+                android:textStyle="bold"/>
+
+            <LinearLayout
+                android:id="@+id/upcoming_goals_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#fde6d6 "
+                android:layout_marginTop="8dp"
+                android:padding="16dp">
+            </LinearLayout>
+
+
         </LinearLayout>
     </ScrollView>
 
+    <!-- Navigation Bar -->
     <LinearLayout
         android:id="@+id/navigation_bar"
         android:layout_width="match_parent"
@@ -189,7 +184,6 @@
         android:padding="1dp"
         android:weightSum="4">
 
-
         <ImageView
             android:id="@+id/nav_home"
             android:layout_width="0dp"
@@ -197,7 +191,6 @@
             android:layout_weight="1"
             android:background="#D3D3D3"
             android:src="@drawable/homeicon" />
-
 
         <ImageView
             android:id="@+id/nav_goals"

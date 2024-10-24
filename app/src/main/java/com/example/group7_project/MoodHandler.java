@@ -19,7 +19,9 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
 
 public class MoodHandler extends AppCompatActivity {
 
@@ -39,16 +41,22 @@ public class MoodHandler extends AppCompatActivity {
     FirebaseDatabase database;
     DatabaseReference databaseRef;
     ImageView happy, energetic, satisfied, relaxed, neutral, worried, frustrated, tired, sad;
-    Button read;
     ImageView back;
 
-
     @Override
-    public void onStart(){
+    public void onStart() {
         super.onStart();
+        mAuth = FirebaseAuth.getInstance();
         currentUser = mAuth.getCurrentUser();
         database = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
         today = System.currentTimeMillis();
+
+        if (currentUser == null) {
+            Toast.makeText(MoodHandler.this, "No user is logged in. Redirecting to login screen.", Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(getApplicationContext(), LoginActivity.class);
+            startActivity(intent);
+            finish();
+        }
     }
 
     @Override
@@ -76,37 +84,6 @@ public class MoodHandler extends AppCompatActivity {
                 mainView();
             }
         });
-    }
-
-    public void getMoodForDay(long timestamp, IDataCallBack callBack){
-        if(!userExists()){
-            callBack.onError("User does not exist.");
-            return;
-        }
-
-        String uID = currentUser.getUid();
-        long startOfDay = getStartOfDay(timestamp);
-        long endOfDay   = getEndOfDay(timestamp);
-        databaseRef = database.getReference("moods/" + uID);
-        databaseRef.orderByKey().startAt(String.valueOf(startOfDay)).endAt(String.valueOf(endOfDay))
-                .addListenerForSingleValueEvent(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        if(snapshot.exists()){
-                            for(DataSnapshot s : snapshot.getChildren()){
-                                Integer mood = s.child("mood").getValue(Integer.class);
-                                if(mood != null)    callBack.onDataRetrieved(mood);
-                                else                callBack.onError("Can't retrieve mood.");
-                            }
-                        } else {
-                            callBack.onError("No mood registered today.");
-                        }
-                    }
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        callBack.onError(error.getMessage());
-                    }
-                });
     }
 
     private void moodEnteredToday(IDataCallBack callback) {
@@ -137,16 +114,7 @@ public class MoodHandler extends AppCompatActivity {
                 });
     }
 
-    public long getTimestampForDate(int year, int month, int day, boolean endOfDay) {
-        Calendar date = Calendar.getInstance();
-        date.set(Calendar.YEAR, year);
-        date.set(Calendar.MONTH, month - 1);
-        date.set(Calendar.DAY_OF_MONTH, day);
-        long time = date.getTimeInMillis();
-        return endOfDay ? getEndOfDay(time) : getStartOfDay(time);
-    }
-
-    private long getStartOfDay(long timestamp){
+    public long getStartOfDay(long timestamp){
         Calendar day = Calendar.getInstance();
         day.setTimeInMillis(timestamp);
         day.set(Calendar.HOUR_OF_DAY, 0);
@@ -171,21 +139,21 @@ public class MoodHandler extends AppCompatActivity {
             moodEnteredToday(new IDataCallBack() {
                 @Override
                 public void onDataExists(boolean enteredToday) {
-                    if (!enteredToday) {
-                        String uID = currentUser.getUid();
-                        long timestamp = System.currentTimeMillis();
-                        DatabaseReference databaseRef = database.getReference("moods/" + uID + "/" + timestamp + "/mood");
-                        databaseRef.setValue(mood).addOnCompleteListener(task -> {
-                            if (task.isSuccessful()) {
-                                Toast.makeText(MoodHandler.this, "Mood saved successfully", Toast.LENGTH_SHORT).show();
-                            } else {
-                                Toast.makeText(MoodHandler.this, "Failed to save mood", Toast.LENGTH_SHORT).show();
-                            }
-                        });
-                    } else {
-                        Toast.makeText(MoodHandler.this, "Mood already registered today", Toast.LENGTH_SHORT).show();
-                    }
+                    String uID = currentUser.getUid();
+                    long timestamp = System.currentTimeMillis();
+                    DatabaseReference databaseRef = database.getReference("moods/" + uID + "/" + getStartOfDay(timestamp) + "/" + timestamp + "/mood");
+                    databaseRef.setValue(mood).addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            Toast.makeText(MoodHandler.this, "Mood saved successfully", Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(MoodHandler.this, "Failed to save mood", Toast.LENGTH_SHORT).show();
+                        }
+                    });
                 }
+
+                @Override
+                public void onComplete() {}
+
                 @Override
                 public void onError(String errorMessage) {
                     Toast.makeText(MoodHandler.this, errorMessage, Toast.LENGTH_SHORT).show();

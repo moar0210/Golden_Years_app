@@ -181,6 +181,7 @@
                 android:id="@+id/layout_sunday"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="180dp"
                 android:orientation="vertical"
                 android:padding="16dp"
                 android:layout_marginBottom="16dp">
@@ -192,9 +193,10 @@
                     android:textStyle="bold"
                     android:textSize="16sp" />
             </LinearLayout>
+
             <View
                 android:layout_width="match_parent"
-                android:layout_height="1dp"
+                android:layout_height="wrap_content"
                 android:background="?android:attr/listDivider" />
         </LinearLayout>
     </ScrollView>

@@ -2,7 +2,6 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="#E0F7F7">
 
     <LinearLayout
@@ -41,60 +40,145 @@
             android:gravity="center"
             android:layout_marginTop="8dp">
 
-            <ImageView
-                android:id="@+id/mood_happy"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_margin="8dp"
-                android:src="@drawable/happy"
-                android:tooltipText="Happy"
-                android:clickable="true"
-                android:focusable="true"
-                android:contentDescription="@string/happy" />
+            <!-- Happy Mood -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center">
 
-            <ImageView
-                android:id="@+id/mood_energetic"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_margin="8dp"
-                android:src="@drawable/energetic"
-                android:tooltipText="Energetic"
-                android:contentDescription="@string/energetic"
-                android:clickable="true"
-                android:focusable="true" />
+                <ImageView
+                    android:id="@+id/mood_happy"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_margin="8dp"
+                    android:src="@drawable/happy"
+                    android:tooltipText="Happy"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="@string/happy" />
 
-            <ImageView
-                android:id="@+id/mood_satisfied"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_margin="8dp"
-                android:src="@drawable/satisfied"
-                android:tooltipText="Satisfied"
-                android:contentDescription="@string/satisfied"
-                android:clickable="true"
-                android:focusable="true" />
+                <TextView
+                    android:id="@+id/mood_happy_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Happy"
+                    android:textSize="14sp"
+                    android:textColor="#333333"
+                    android:gravity="center" />
+            </LinearLayout>
 
-            <ImageView
-                android:id="@+id/mood_relaxed"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_margin="8dp"
-                android:src="@drawable/relaxed"
-                android:tooltipText="Relaxed"
-                android:contentDescription="@string/relaxed"
-                android:clickable="true"
-                android:focusable="true" />
+            <!-- Energetic Mood -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center">
 
-            <ImageView
-                android:id="@+id/mood_neutral"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_margin="8dp"
-                android:src="@drawable/neutral"
-                android:tooltipText="Neutral"
-                android:contentDescription="@string/neutral"
-                android:clickable="true"
-                android:focusable="true" />
+                <ImageView
+                    android:id="@+id/mood_energetic"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_margin="8dp"
+                    android:src="@drawable/energetic"
+                    android:tooltipText="Energetic"
+                    android:contentDescription="@string/energetic"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+                <TextView
+                    android:id="@+id/mood_energetic_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Energetic"
+                    android:textSize="14sp"
+                    android:textColor="#333333"
+                    android:gravity="center" />
+            </LinearLayout>
+
+            <!-- Satisfied Mood -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/mood_satisfied"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_margin="8dp"
+                    android:src="@drawable/satisfied"
+                    android:tooltipText="Satisfied"
+                    android:contentDescription="@string/satisfied"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+                <TextView
+                    android:id="@+id/mood_satisfied_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Satisfied"
+                    android:textSize="14sp"
+                    android:textColor="#333333"
+                    android:gravity="center" />
+            </LinearLayout>
+
+            <!-- Relaxed Mood -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/mood_relaxed"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_margin="8dp"
+                    android:src="@drawable/relaxed"
+                    android:tooltipText="Relaxed"
+                    android:contentDescription="@string/relaxed"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+                <TextView
+                    android:id="@+id/mood_relaxed_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Relaxed"
+                    android:textSize="14sp"
+                    android:textColor="#333333"
+                    android:gravity="center" />
+            </LinearLayout>
+
+            <!-- Neutral Mood -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/mood_neutral"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_margin="8dp"
+                    android:src="@drawable/neutral"
+                    android:tooltipText="Neutral"
+                    android:contentDescription="@string/neutral"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+                <TextView
+                    android:id="@+id/mood_neutral_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Neutral"
+                    android:textSize="14sp"
+                    android:textColor="#333333"
+                    android:gravity="center" />
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
@@ -105,49 +189,117 @@
             android:gravity="center"
             android:layout_marginTop="8dp">
 
-            <ImageView
-                android:id="@+id/mood_worried"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_margin="8dp"
-                android:src="@drawable/worried"
-                android:tooltipText="Worried"
-                android:clickable="true"
-                android:focusable="true"
-                android:contentDescription="@string/worried" />
+            <!-- Worried Mood -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center">
 
-            <ImageView
-                android:id="@+id/mood_frustrated"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_margin="8dp"
-                android:src="@drawable/frustrated"
-                android:tooltipText="Frustrated"
-                android:clickable="true"
-                android:focusable="true"
-                android:contentDescription="@string/frustrated" />
+                <ImageView
+                    android:id="@+id/mood_worried"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_margin="8dp"
+                    android:src="@drawable/worried"
+                    android:tooltipText="Worried"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="@string/worried" />
 
-            <ImageView
-                android:id="@+id/mood_tired"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_margin="8dp"
-                android:src="@drawable/tired"
-                android:tooltipText="Tired"
-                android:clickable="true"
-                android:contentDescription="@string/tired"
-                android:focusable="true" />
+                <TextView
+                    android:id="@+id/mood_worried_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Worried"
+                    android:textSize="14sp"
+                    android:textColor="#333333"
+                    android:gravity="center" />
+            </LinearLayout>
 
-            <ImageView
-                android:id="@+id/mood_sad"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_margin="8dp"
-                android:src="@drawable/sad"
-                android:tooltipText="Sad"
-                android:clickable="true"
-                android:contentDescription="@string/sad"
-                android:focusable="true" />
+            <!-- Frustrated Mood -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/mood_frustrated"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_margin="8dp"
+                    android:src="@drawable/frustrated"
+                    android:tooltipText="Frustrated"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="@string/frustrated" />
+
+                <TextView
+                    android:id="@+id/mood_frustrated_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Frustrated"
+                    android:textSize="14sp"
+                    android:textColor="#333333"
+                    android:gravity="center" />
+            </LinearLayout>
+
+            <!-- Tired Mood -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/mood_tired"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_margin="8dp"
+                    android:src="@drawable/tired"
+                    android:tooltipText="Tired"
+                    android:clickable="true"
+                    android:contentDescription="@string/tired"
+                    android:focusable="true" />
+
+                <TextView
+                    android:id="@+id/mood_tired_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tired"
+                    android:textSize="14sp"
+                    android:textColor="#333333"
+                    android:gravity="center" />
+            </LinearLayout>
+
+            <!-- Sad Mood -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/mood_sad"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_margin="8dp"
+                    android:src="@drawable/sad"
+                    android:tooltipText="Sad"
+                    android:clickable="true"
+                    android:contentDescription="@string/sad"
+                    android:focusable="true" />
+
+                <TextView
+                    android:id="@+id/mood_sad_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Sad"
+                    android:textSize="14sp"
+                    android:textColor="#333333"
+                    android:gravity="center" />
+            </LinearLayout>
         </LinearLayout>
 
         <TextView
@@ -161,10 +313,7 @@
             android:visibility="gone"
             android:layout_gravity="center"
             android:background="@drawable/edit_text_background_for_points"
-            android:backgroundTint="@color/cutomeblue"
-            />
-
-        <!-- Alert Message TextView -->
+            android:backgroundTint="@color/cutomeblue" />
 
     </LinearLayout>
 </RelativeLayout>

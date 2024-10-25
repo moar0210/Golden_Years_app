@@ -199,25 +199,31 @@ public class Board extends BaseActivity {
     }
 
     private void fetchActivityData() {
-        long thirtyDaysAgo = System.currentTimeMillis() - (30L * 24 * 60 * 60 * 1000);
-
-        activitiesRef.orderByChild("timestamp").startAt(thirtyDaysAgo).addListenerForSingleValueEvent(new ValueEventListener() {
+        activitiesRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 Map<String, Integer> totalActivities = new HashMap<>();
                 Map<String, Integer> completedActivities = new HashMap<>();
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+                Calendar cal = Calendar.getInstance();
+                cal.add(Calendar.DAY_OF_YEAR, -7);
+                Date sevenDaysAgoDate = cal.getTime();
 
                 for (DataSnapshot activitySnapshot : snapshot.getChildren()) {
-                    String activityName = activitySnapshot.child("name").getValue(String.class);
-                    Boolean isDone = activitySnapshot.child("done").getValue(Boolean.class);
-
-                    if (activityName != null) {
-                        totalActivities.put(activityName, totalActivities.getOrDefault(activityName, 0) + 1);
-
-                        if (isDone != null && isDone) {
-                            completedActivities.put(activityName, completedActivities.getOrDefault(activityName, 0) + 1);
+                    String dateStr = activitySnapshot.child("date").getValue(String.class);
+                    try {
+                        Date activityDate = sdf.parse(dateStr);
+                        if (activityDate != null && !activityDate.before(sevenDaysAgoDate)) {
+                            String activityName = activitySnapshot.child("name").getValue(String.class);
+                            Boolean isDone = activitySnapshot.child("done").getValue(Boolean.class);
+                            if (activityName != null) {
+                                totalActivities.put(activityName, totalActivities.getOrDefault(activityName, 0) + 1);
+                                if (isDone != null && isDone) {
+                                    completedActivities.put(activityName, completedActivities.getOrDefault(activityName, 0) + 1);
+                                }
+                            }
                         }
-                    }
+                    } catch (Exception e) {}
                 }
 
                 updateActivityChart(totalActivities, completedActivities);
@@ -229,6 +235,8 @@ public class Board extends BaseActivity {
             }
         });
     }
+
+
 
     private void updateActivityChart(Map<String, Integer> totalActivities, Map<String, Integer> completedActivities) {
         if (totalActivities.isEmpty()) {

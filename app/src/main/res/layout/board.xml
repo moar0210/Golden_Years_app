@@ -1,46 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/board_root_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="#E0F7F7">
-    <ImageView
-        android:id="@+id/back_button_"
-        android:layout_width="36dp"
-        android:layout_height="wrap_content"
-        android:layout_gravity="start"
-        android:layout_marginStart="0dp"
-        android:layout_marginTop="-50dp"
-        android:src="@drawable/arrowleft" />
 
-    <Button
-        android:id="@+id/leaderboard_button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerHorizontal="true"
-        android:layout_marginTop="20dp"
-        android:text="Leaderboard"
-        android:backgroundTint="#FFFFFF"
-        android:textColor="#000000"
-        android:paddingLeft="70dp"
-        android:paddingRight="70dp"
-
-        android:stateListAnimator="@null" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="80dp"
-        android:layout_centerHorizontal="true"
-        android:text="Mood trend the last week"
-        android:textSize="24sp"
-        android:textStyle="bold"/>
-
-    <com.github.mikephil.charting.charts.LineChart
-        android:id="@+id/line_chart"
+    <ScrollView
+        android:id="@+id/scroll_view_board"
         android:layout_width="match_parent"
-        android:layout_marginTop="100dp"
-        android:layout_height="300dp" />
+        android:layout_height="match_parent"
+        android:layout_above="@id/navigation_bar">
+
+        <RelativeLayout
+            android:id="@+id/content_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="80dp">
+
+            <ImageView
+                android:id="@+id/back_button_"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:src="@drawable/arrowleft" />
+
+            <Button
+                android:id="@+id/leaderboard_button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/back_button_"
+                android:layout_centerHorizontal="true"
+                android:layout_marginTop="20dp"
+                android:text="Leaderboard"
+                android:backgroundTint="#FFFFFF"
+                android:textColor="#000000"
+                android:paddingLeft="70dp"
+                android:paddingRight="70dp"
+                android:stateListAnimator="@null" />
+
+            <TextView
+                android:id="@+id/mood_trend_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/leaderboard_button"
+                android:layout_centerHorizontal="true"
+                android:layout_marginTop="20dp"
+                android:text="Mood Trend the Last Week"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <com.github.mikephil.charting.charts.LineChart
+                android:id="@+id/line_chart"
+                android:layout_width="match_parent"
+                android:layout_height="300dp"
+                android:layout_below="@id/mood_trend_title"
+                android:layout_marginTop="10dp" />
+
+            <TextView
+                android:id="@+id/activity_trend_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/line_chart"
+                android:layout_centerHorizontal="true"
+                android:layout_marginTop="20dp"
+                android:text="Activity Trends (Last 30 Days)"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <com.github.mikephil.charting.charts.BarChart
+                android:id="@+id/activity_bar_chart"
+                android:layout_width="match_parent"
+                android:layout_height="300dp"
+                android:layout_below="@id/activity_trend_title"
+                android:layout_marginTop="10dp" />
+
+            <View
+                android:id="@+id/spacer"
+                android:layout_width="match_parent"
+                android:layout_height="80dp"
+                android:layout_below="@id/activity_bar_chart" />
+
+        </RelativeLayout>
+    </ScrollView>
 
     <LinearLayout
         android:id="@+id/navigation_bar"
@@ -50,7 +92,6 @@
         android:background="#FFFFFF"
         android:gravity="center"
         android:orientation="horizontal"
-        android:padding="1dp"
         android:weightSum="4">
 
         <ImageView
@@ -68,11 +109,10 @@
             android:src="@drawable/hearthicon" />
 
         <ImageView
-            android:id="@+id/nav_insights_activty"
+            android:id="@+id/nav_insights_activity"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="#D3D3D3"
             android:src="@drawable/leadericon" />
 
         <ImageView

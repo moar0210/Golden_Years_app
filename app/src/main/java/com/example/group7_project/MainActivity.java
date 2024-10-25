@@ -17,6 +17,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -47,7 +48,7 @@ public class MainActivity extends BaseActivity {
     ImageView setting;
     FirebaseAuth auth;
     FirebaseUser user;
-    TextView textView;//Name from user?
+    TextView textView, currentMood;
     Button r_mood_button;
     LinearLayout mood_container;
     ImageView buttonActivity;
@@ -121,8 +122,10 @@ public class MainActivity extends BaseActivity {
 
         });
 
-
-
+        currentMood = findViewById(R.id.current_mood_text);
+        if (user != null) {
+            loadLatestMood();
+        }
 
         stepCountTextView = findViewById(R.id.stepCountTextView);
 
@@ -183,6 +186,70 @@ public class MainActivity extends BaseActivity {
         stepCountTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
     }
 
+    private void loadLatestMood() {
+        String userId = user.getUid();
+        DatabaseReference moodsRef = firebaseDatabase.getReference().child("moods").child(userId);
+
+        moodsRef.orderByKey().limitToLast(1).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                if (dataSnapshot.exists()) {
+                    for (DataSnapshot daySnapshot : dataSnapshot.getChildren()) {
+                        for (DataSnapshot moodSnapshot : daySnapshot.getChildren()) {
+                            Integer moodValue = moodSnapshot.child("mood").getValue(Integer.class);
+                            if (moodValue != null) {
+                                currentMood.setText("Current Mood: " + getMoodString(moodValue));
+                            }
+                        }
+                    }
+                } else {
+                    currentMood.setText("Current Mood: No data available");
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError databaseError) {
+                Log.e("MainActivity", "Failed to load latest mood: " + databaseError.getMessage());
+            }
+        });
+    }
+
+    public String getMoodString(int value) {
+        String mood;
+        switch (value) {
+            case 4:
+                mood = "Happy";
+                break;
+            case 3:
+                mood = "Energetic";
+                break;
+            case 2:
+                mood = "Satisfied";
+                break;
+            case 1:
+                mood = "Relaxed";
+                break;
+            case 0:
+                mood = "Neutral";
+                break;
+            case -1:
+                mood = "Worried";
+                break;
+            case -2:
+                mood = "Frustrated";
+                break;
+            case -3:
+                mood = "Tired";
+                break;
+            case -4:
+                mood = "Sad";
+                break;
+            default:
+                mood = "Unknown Mood";
+                break;
+        }
+        return mood;
+    }
 
     private void loadTodaysActivities() {
         todaysActivitiesLayout.removeAllViews();

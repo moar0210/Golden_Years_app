@@ -1,26 +1,26 @@
 package com.example.group7_project;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.graphics.Typeface;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.View;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
@@ -28,43 +28,42 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
-
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import java.util.Calendar;
+import android.provider.Settings;
 
 public class MainActivity extends BaseActivity {
+
+    static final int MOOD_TIMER = 17;
+
+    private static final String PREFS_NAME = "UserPrefs";
+    private static final String MORNING_LOGGED = "morning_logged";
+    private static final String EVENING_LOGGED = "evening_logged";
+    private static final int PERMISSION_REQUEST_ACTIVITY_RECOGNITION = 1;
 
     ImageView setting;
     FirebaseAuth auth;
     FirebaseUser user;
-    TextView textView;//Name from user?
+<<<<<<< HEAD
+    TextView textView, currentMood;
+=======
+    TextView textView;
+>>>>>>> Kosta
     Button r_mood_button;
     LinearLayout mood_container;
     ImageView buttonActivity;
-    ImageView board;
-    Button spon_activity_btn;
-
-    LinearLayout todaysActivitiesLayout, upcomingGoalsLayout;
-
-
-    private FirebaseDatabase firebaseDatabase;
-    private DatabaseReference activitiesRef;
-
     StepCounterService stepCounterService;
     boolean bound = false;
     TextView stepCountTextView;
 
-    private static final int PERMISSION_REQUEST_ACTIVITY_RECOGNITION = 1;
 
 
     private ServiceConnection connection = new ServiceConnection() {
@@ -87,26 +86,34 @@ public class MainActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.home1);
 
-        auth = FirebaseAuth.getInstance();
-        user = auth.getCurrentUser();
 
-        firebaseDatabase = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
-        if (user != null) {
-            String userId = user.getUid();
-            activitiesRef = firebaseDatabase.getReference().child("activities").child(userId);
-        } else {
-            loginView();
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            if(!alarmManager.canScheduleExactAlarms()) {
+                Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                startActivity(intent);
+            }
         }
 
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if(ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+            }
+        }
+
+
+
+        auth = FirebaseAuth.getInstance();
+        user = auth.getCurrentUser();
         setting = findViewById(R.id.nav_settings);
         textView = findViewById(R.id.username_text);
         buttonActivity = findViewById(R.id.nav_goals);
         mood_container = findViewById(R.id.mood_container);
-        board = findViewById(R.id.nav_insights);
         TextView dateTextView = findViewById(R.id.date_text);
         String currentDate = new SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault()).format(new Date());
         dateTextView.setText(currentDate);
 
+<<<<<<< HEAD
         spon_activity_btn = findViewById(R.id.spon_activity_button);
 
         spon_activity_btn.setOnClickListener(v -> {
@@ -121,37 +128,58 @@ public class MainActivity extends BaseActivity {
 
         });
 
+        currentMood = findViewById(R.id.current_mood_text);
+        if (user != null) {
+            loadLatestMood();
+        }
 
-
-
+=======
+>>>>>>> Kosta
         stepCountTextView = findViewById(R.id.stepCountTextView);
 
-        if (user != null) {
+        if (user == null) {
+            loginView();
+        } else {
             textView.setText(user.getDisplayName());
         }
-        board.setOnClickListener(view -> {
-            Intent intent = new Intent(MainActivity.this, Board.class);
-            startActivity(intent);
-            finish();
+
+        setting.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+
+                Intent intent = new Intent(MainActivity.this, Settings.class);
+                startActivity(intent);
+                finish();
+            }
         });
 
-        setting.setOnClickListener(view -> {
-            Intent intent = new Intent(MainActivity.this, Settings.class);
-            startActivity(intent);
-            finish();
-        });
-
-        buttonActivity.setOnClickListener(view -> {
-            Intent intent = new Intent(getApplicationContext(), UserActivityHabbit.class);
-            startActivity(intent);
-            finish();
+        buttonActivity.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent intent = new Intent(getApplicationContext(), UserActivityHabbit.class);
+                startActivity(intent);
+                finish();
+            }
         });
 
         r_mood_button = findViewById(R.id.register_mood_button);
-        r_mood_button.setOnClickListener(view -> {
-            Intent intent = new Intent(getApplicationContext(), MoodHandler.class);
-            startActivity(intent);
-            finish();
+        Calendar calendar = Calendar.getInstance();
+        int currentHour = calendar.get(Calendar.HOUR_OF_DAY);
+
+        if (currentHour >= MOOD_TIMER) {
+            mood_container.setVisibility(View.VISIBLE);
+        } else {
+            mood_container.setVisibility(View.GONE);
+        }
+
+        r_mood_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                markLogged("morning"); // Markera att morgon är loggad
+                Intent intent = new Intent(getApplicationContext(), MoodHandler.class);
+                startActivity(intent);
+                finish();
+            }
         });
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION)
@@ -163,6 +191,7 @@ public class MainActivity extends BaseActivity {
             startStepCounterService();
         }
 
+<<<<<<< HEAD
         todaysActivitiesLayout = findViewById(R.id.todays_activities_layout);
         upcomingGoalsLayout = findViewById(R.id.upcoming_goals_layout);
 
@@ -183,6 +212,70 @@ public class MainActivity extends BaseActivity {
         stepCountTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
     }
 
+    private void loadLatestMood() {
+        String userId = user.getUid();
+        DatabaseReference moodsRef = firebaseDatabase.getReference().child("moods").child(userId);
+
+        moodsRef.orderByKey().limitToLast(1).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                if (dataSnapshot.exists()) {
+                    for (DataSnapshot daySnapshot : dataSnapshot.getChildren()) {
+                        for (DataSnapshot moodSnapshot : daySnapshot.getChildren()) {
+                            Integer moodValue = moodSnapshot.child("mood").getValue(Integer.class);
+                            if (moodValue != null) {
+                                currentMood.setText("Current Mood: " + getMoodString(moodValue));
+                            }
+                        }
+                    }
+                } else {
+                    currentMood.setText("Current Mood: No data available");
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError databaseError) {
+                Log.e("MainActivity", "Failed to load latest mood: " + databaseError.getMessage());
+            }
+        });
+    }
+
+    public String getMoodString(int value) {
+        String mood;
+        switch (value) {
+            case 4:
+                mood = "Happy";
+                break;
+            case 3:
+                mood = "Energetic";
+                break;
+            case 2:
+                mood = "Satisfied";
+                break;
+            case 1:
+                mood = "Relaxed";
+                break;
+            case 0:
+                mood = "Neutral";
+                break;
+            case -1:
+                mood = "Worried";
+                break;
+            case -2:
+                mood = "Frustrated";
+                break;
+            case -3:
+                mood = "Tired";
+                break;
+            case -4:
+                mood = "Sad";
+                break;
+            default:
+                mood = "Unknown Mood";
+                break;
+        }
+        return mood;
+    }
 
     private void loadTodaysActivities() {
         todaysActivitiesLayout.removeAllViews();
@@ -296,12 +389,15 @@ public class MainActivity extends BaseActivity {
                     Toast.makeText(getApplicationContext(), "Marked as undone", Toast.LENGTH_SHORT).show();
                 })
                 .addOnFailureListener(e -> Toast.makeText(getApplicationContext(), "Failed to mark as undone", Toast.LENGTH_SHORT).show());
+=======
+        scheduleMorningReminder();
+        scheduleEveningReminder();
+>>>>>>> Kosta
     }
 
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-
         if (requestCode == PERMISSION_REQUEST_ACTIVITY_RECOGNITION) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 startStepCounterService();
@@ -340,7 +436,7 @@ public class MainActivity extends BaseActivity {
     private void updateStepCount() {
         if (bound) {
             int stepCount = stepCounterService.getStepsTaken();
-            stepCountTextView.setText(String.format("Steps: %d Dist: %.2f KM", stepCount, (stepCount * 0.8) / 1000.0));
+            stepCountTextView.setText("Steps: " + stepCount);
         }
     }
 
@@ -350,126 +446,73 @@ public class MainActivity extends BaseActivity {
         finish();
     }
 
+    @SuppressLint("ScheduleExactAlarm")
+    private void scheduleMorningReminder() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(Calendar.HOUR_OF_DAY, 10);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
 
-    private void loadUpcomingActivities() {
-        upcomingGoalsLayout.removeAllViews();
-
-        if (user == null) {
-            Log.e("MainActivity", "User is not authenticated");
-            return;
+        //repeat för varje dag
+        if(Calendar.getInstance().after(calendar)) {
+            calendar.add(Calendar.DATE, 1);
         }
 
-        activitiesRef.addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
-                for (int i = 1; i <= 7; i++) {
-                    LocalDate date = LocalDate.now().plusDays(i);
-                    LinearLayout dayLayout = new LinearLayout(MainActivity.this);
-                    boolean hasActivityForDate = false;
+        Intent intent = new Intent(this, ReminderReceiver.class);
+        intent.putExtra("reminder_type", "morning"); //skicakr typen morning till mottagaren
 
-                    for (DataSnapshot activitySnapshot : dataSnapshot.getChildren()) {
-                        Activity activity = activitySnapshot.getValue(Activity.class);
-                        if (activity != null && isActivityOnDate(activity, date)) {
-                            if (!hasActivityForDate) {
-                                String dayOfWeek = date.format(DateTimeFormatter.ofPattern("EEEE", Locale.getDefault()));
-                                String dateString = dayOfWeek + ", " + date.format(DateTimeFormatter.ofPattern("MMMM dd, yyyy"));
-                                dayLayout = createDayLayout(dateString);
-                            }
-                            hasActivityForDate = true;
-                            addActivityToUpcoming(dayLayout, activity, activitySnapshot.getKey());
-                        }
-                    }
+        PendingIntent pendingIntent = PendingIntent.getBroadcast(
+                this, 1, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-                    if (hasActivityForDate) {
-                        upcomingGoalsLayout.addView(dayLayout);
-                    }
-                }
-            }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError databaseError) {
-                Log.e("MainActivity", "Failed to load activities: " + databaseError.getMessage());
-            }
-        });
-    }
-
-
-    private boolean isActivityOnDate(Activity activity, LocalDate date) {
-        try {
-            LocalDate activityDate = LocalDate.parse(activity.getDate(), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-            return activityDate.isEqual(date);
-        } catch (DateTimeParseException e) {
-            Log.e("MainActivity", "Error parsing activity date: " + activity.getDate(), e);
-            return false;
+        AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        if (alarmManager != null) {
+            alarmManager.setExactAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    calendar.getTimeInMillis(),
+                    pendingIntent
+            );
         }
     }
 
-    private LinearLayout createDayLayout(String date) {
-        LinearLayout dayLayout = new LinearLayout(this);
-        dayLayout.setOrientation(LinearLayout.VERTICAL);
-        dayLayout.setPadding(16, 16, 16, 16);
+    private void scheduleEveningReminder() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(Calendar.HOUR_OF_DAY, 19);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
 
-        TextView dateTextView = new TextView(this);
-        dateTextView.setText(date);
-        dateTextView.setTypeface(null, Typeface.BOLD);
-        dateTextView.setTextColor(0xFF333333);
-
-        SharedPreferences preferences = getSharedPreferences("SettingsPrefs", MODE_PRIVATE);
-        int savedTextSize = preferences.getInt("textSize", 18);
-        dateTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
-
-        dayLayout.addView(dateTextView);
-
-        return dayLayout;
-    }
-
-    private void addActivityToUpcoming(LinearLayout dayLayout, Activity activity, String activityKey) {
-        LinearLayout taskLayout = new LinearLayout(this);
-        taskLayout.setOrientation(LinearLayout.HORIZONTAL);
-        taskLayout.setPadding(40, 20, 40, 20);
-
-        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(
-                870, 200
-        );
-        layoutParams.setMargins(0, 0, 0, 16);
-        taskLayout.setLayoutParams(layoutParams);
-
-        TextView activityTextView = new TextView(this);
-        activityTextView.setLayoutParams(new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.9f));
-        activityTextView.setText(activity.getName());
-        activityTextView.setTextColor(0xFF333333);
-        activityTextView.setPadding(16, 30, 16, 16);
-
-        SharedPreferences preferences = getSharedPreferences("SettingsPrefs", MODE_PRIVATE);
-        int savedTextSize = preferences.getInt("textSize", 20);
-        activityTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP, savedTextSize);
-
-        CheckBox checkBox = new CheckBox(this);
-        checkBox.setLayoutParams(new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        checkBox.setButtonDrawable(R.drawable.checkbox_selector);
-        checkBox.setPadding(16, 16, 16, 16);
-
-        if (activity.isDone()) {
-            checkBox.setChecked(true);
+        // Skjuter fram alarmet till nästa dag om nuvarande tid är efter 19:00
+        if (Calendar.getInstance().after(calendar)) {
+            calendar.add(Calendar.DATE, 1);
         }
 
-        taskLayout.setBackgroundResource(R.drawable.border_layout);
+        Intent intent = new Intent(this, ReminderReceiver.class);
+        intent.putExtra("reminder_type", "evening"); // Skickar typen "evening" till mottagaren
 
-        taskLayout.addView(activityTextView);
-        taskLayout.addView(checkBox);
+        PendingIntent pendingIntent = PendingIntent.getBroadcast(
+                this, 2, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        dayLayout.addView(taskLayout);
-
-        checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (isChecked) {
-                markAsDone(activityKey);
-            } else {
-                markAsUndone(activityKey);
-            }
-        });
+        AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        if (alarmManager != null) {
+            alarmManager.setRepeating(
+                    AlarmManager.RTC_WAKEUP,
+                    calendar.getTimeInMillis(),
+                    AlarmManager.INTERVAL_DAY,
+                    pendingIntent
+            );
+        }
     }
 
+    //Metod för att markera att användaren har loggat, så att de inte dyker upp igen samma dag
+    public void markLogged(String reminderType) {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        SharedPreferences.Editor editor = prefs.edit();
 
+        //sparar loggningsstatus beroende på vilken typ det är (morgon eller kväll)
+        if ("morning".equals(reminderType)) {
+            editor.putBoolean(MORNING_LOGGED, true);
+        } else if ("evening".equals(reminderType)) {
+            editor.putBoolean(EVENING_LOGGED, true);
+        }
+        editor.apply();
+    }
 }

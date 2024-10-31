@@ -110,7 +110,7 @@ public class ListOfActivities extends BaseActivity {
                 activityData.put("points", selectedActivity.getPoints());
                 activityData.put("category", selectedActivity.getCategory());
                 activityData.put("repetition", 0); // Once
-                activityData.put("done", false);
+                activityData.put("done", true);
                 activityData.put("date", LocalDate.now().toString());
                 activityData.put("timestamp", System.currentTimeMillis());
                 activityData.put("commonId", UUID.randomUUID().toString());

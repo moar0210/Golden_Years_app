@@ -245,6 +245,7 @@ public class ActivityPage extends BaseActivity {
                             Log.d("Firebase", "Activity saved successfully.");
                             Toast.makeText(ActivityPage.this, "Activity added!", Toast.LENGTH_SHORT).show();
 
+                            scheduleActivityReminder(activity.getName(), selectedDate, 15, 0);
 
                             Intent intent = new Intent(ActivityPage.this, ListOfActivities.class);
                             startActivity(intent);
@@ -260,10 +261,10 @@ public class ActivityPage extends BaseActivity {
     private void scheduleActivityReminder(String activityName, LocalDate activityDate, int hour, int minute){
         Calendar calendar = Calendar.getInstance();
         calendar.set(Calendar.YEAR, activityDate.getYear());
-        calendar.set(Calendar.MONTH, activityDate.getMonthValue() - 1); // Månader i Java är 0-indexerade
+        calendar.set(Calendar.MONTH, activityDate.getMonthValue() - 1);
         calendar.set(Calendar.DAY_OF_MONTH, activityDate.getDayOfMonth());
-        calendar.set(Calendar.HOUR_OF_DAY, 15);
-        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.HOUR_OF_DAY, hour);
+        calendar.set(Calendar.MINUTE, minute);
         calendar.set(Calendar.SECOND, 0);
 
 
@@ -276,16 +277,10 @@ public class ActivityPage extends BaseActivity {
         intent.putExtra("reminder_type", "recurring_activity");
         intent.putExtra("activity_name", activityName);
 
-
-
-
         PendingIntent pendingIntent = PendingIntent.getBroadcast(
                 this, activityName.hashCode(), intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-
         AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
-
-
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (alarmManager != null && alarmManager.canScheduleExactAlarms()) {
                 alarmManager.setExactAndAllowWhileIdle(
@@ -301,10 +296,6 @@ public class ActivityPage extends BaseActivity {
                 alarmManager.set(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pendingIntent);
             }
         }
-
-
-
-
     }
 
 
@@ -318,8 +309,4 @@ public class ActivityPage extends BaseActivity {
             }
         }
     }
-
-
-
-
 }

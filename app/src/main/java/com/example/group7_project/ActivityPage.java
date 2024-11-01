@@ -29,7 +29,6 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ServerValue;
 
-
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -38,7 +37,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
 
 public class ActivityPage extends BaseActivity {
     DatabaseReference activitiesRef;
@@ -82,7 +80,6 @@ public class ActivityPage extends BaseActivity {
             int year = calendar.get(Calendar.YEAR);
             int month = calendar.get(Calendar.MONTH);
             int day = calendar.get(Calendar.DAY_OF_MONTH);
-
 
             DatePickerDialog datePickerDialog = new DatePickerDialog(
                     ActivityPage.this,
@@ -214,9 +211,7 @@ public class ActivityPage extends BaseActivity {
             activityData.put("timestamp", ServerValue.TIMESTAMP);
             activityData.put("commonId", commonId);
 
-
             activityDataList.add(activityData);
-
 
             switch (repetition) {
                 case 7:

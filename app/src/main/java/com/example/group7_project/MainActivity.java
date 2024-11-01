@@ -1,6 +1,10 @@
 package com.example.group7_project;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
+import android.content.DialogInterface;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -8,6 +12,7 @@ import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.util.Log;
@@ -20,15 +25,19 @@ import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.provider.Settings;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.appcompat.app.AlertDialog;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
@@ -66,7 +75,10 @@ public class MainActivity extends BaseActivity {
     TextView stepCountTextView;
 
     private static final int PERMISSION_REQUEST_ACTIVITY_RECOGNITION = 1;
-
+    private static final String PREFS_NAME = "UserPrefs";
+    private static final String MORNING_LOGGED = "morning_logged";
+    private static final String EVENING_LOGGED = "evening_logged";
+    private static final String NOTIFICATIONS_ALLOWED = "notifications_allowed";
 
     private ServiceConnection connection = new ServiceConnection() {
         @Override
@@ -88,10 +100,13 @@ public class MainActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.home1);
 
+        showNotificationPermissionOnce();
+        checkExactAlarmPermission();
+
         auth = FirebaseAuth.getInstance();
         user = auth.getCurrentUser();
-
         firebaseDatabase = FirebaseDatabase.getInstance("https://group7-project-dd214-default-rtdb.europe-west1.firebasedatabase.app");
+
         if (user != null) {
             String userId = user.getUid();
             activitiesRef = firebaseDatabase.getReference().child("activities").child(userId);
@@ -538,5 +553,143 @@ public class MainActivity extends BaseActivity {
         });
     }
 
+    private void scheduleMorningReminder() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(Calendar.HOUR_OF_DAY, 10);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
+
+        if (calendar.getTimeInMillis() < System.currentTimeMillis()) {
+            calendar.add(Calendar.DAY_OF_MONTH, 1);
+        }
+
+        Intent intent = new Intent(this, ReminderReceiver.class);
+        intent.putExtra("reminderType", "morning");
+        PendingIntent pendingIntent = PendingIntent.getBroadcast(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        if (alarmManager != null) {
+            alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(),
+                    AlarmManager.INTERVAL_DAY, pendingIntent);
+        }
+    }
+
+    private void scheduleEveningReminder() {
+
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(Calendar.HOUR_OF_DAY, 19);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
+
+        if (calendar.getTimeInMillis() < System.currentTimeMillis()) {
+            calendar.add(Calendar.DAY_OF_MONTH, 1);
+        }
+
+        Intent intent = new Intent(this, ReminderReceiver.class);
+        intent.putExtra("reminderType", "evening");
+        PendingIntent pendingIntent = PendingIntent.getBroadcast(this, 1, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        if (alarmManager != null) {
+            alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(),
+                    AlarmManager.INTERVAL_DAY, pendingIntent);
+        }
+    }
+
+    private void showNotificationPermissionDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle("Tillåt notiser")
+                .setMessage("Vill du tillåta notiser för att få påminnelser?")
+                .setPositiveButton("Tillåt", (dialog, which) -> {
+                    SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+                    prefs.edit().putBoolean(NOTIFICATIONS_ALLOWED, true).apply();
+                    enableNotifications();
+                })
+                .setNegativeButton("Nej tack", (dialog, which) -> {
+                    SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+                    prefs.edit().putBoolean(NOTIFICATIONS_ALLOWED, false).apply();
+                })
+                .show();
+    }
+
+    private void enableNotifications(){
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        boolean isAllowed = prefs.getBoolean(NOTIFICATIONS_ALLOWED, false);
+
+        if (isAllowed) {
+            scheduleMorningReminder();
+            scheduleEveningReminder();
+        }
+    }
+
+    private void scheduleActivityReminder(String activityName, LocalDate scheduledDate,int hour, int minute){
+
+        LocalDate today = LocalDate.now();
+
+        if (!today.isEqual(scheduledDate)) {
+            return;
+        }
+
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(Calendar.HOUR_OF_DAY, hour);
+        calendar.set(Calendar.MINUTE, minute);
+        calendar.set(Calendar.SECOND, 0);
+
+        // Om tiden redan passerat för idag, skicka ingen påminnelse
+        if (calendar.getTimeInMillis() < System.currentTimeMillis()) {
+            return;
+        }
+
+        Intent intent = new Intent(this, ReminderReceiver.class);
+        intent.putExtra("reminder_type", "recurring_activity");
+        intent.putExtra("activity_name", activityName);
+
+        PendingIntent pendingIntent = PendingIntent.getBroadcast(
+                this, activityName.hashCode(), intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        if (alarmManager != null) {
+            alarmManager.setExact(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pendingIntent);
+        }
+    }
+
+    private void checkExactAlarmPermission() {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        boolean exactAlarmPromptShown = prefs.getBoolean("exact_alarm_prompt_shown", false);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            AlarmManager alarmManager= (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+
+            if (alarmManager != null && !alarmManager.canScheduleExactAlarms() && !exactAlarmPromptShown) {
+                new AlertDialog.Builder(this)
+                        .setTitle("Tillstånd för exakta larm")
+                        .setMessage("Appen behöver tillstånd för att kunna schemalägga påminnelser på exakta tider. Vill du ge tillstånd?")
+                        .setPositiveButton("Tillåt", (dialog, which) -> {
+                            try {
+                                Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                                startActivity(intent);
+                                prefs.edit().putBoolean("exact_alarm_prompt_shown", true).apply();
+                            } catch (Exception e) {
+                                Log.e("AlarmPermission", "Error requesting exact alarm permission", e);
+                            }
+                        })
+                        .setNegativeButton("Nej tack", (dialog, which) -> {
+                            Toast.makeText(this, "Exakta larm är inte aktiverade, vilket kan påverka påminnelser.", Toast.LENGTH_SHORT).show();
+                            prefs.edit().putBoolean("exact_alarm_prompt_shown", true).apply();
+                        })
+                        .show();
+            }
+        }
+    }
+
+    private void showNotificationPermissionOnce() {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        boolean isPromptShown = prefs.getBoolean("prompt_shown", false);
+
+        if (!isPromptShown) {
+            showNotificationPermissionDialog();
+            prefs.edit().putBoolean("prompt_shown", true).apply();
+        }
+    }
 
 }

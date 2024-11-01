@@ -100,7 +100,7 @@ public class MainActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.home1);
 
-        showNotificationPermissionDialog();
+        showNotificationPermissionOnce();
         checkExactAlarmPermission();
 
         auth = FirebaseAuth.getInstance();
@@ -597,27 +597,19 @@ public class MainActivity extends BaseActivity {
     }
 
     private void showNotificationPermissionDialog() {
-        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        boolean isAllowed = prefs.getBoolean(NOTIFICATIONS_ALLOWED, false);
-
-        // Visa bara dialogen om användaren inte har valt tidigare
-        if (!isAllowed) {
-            new AlertDialog.Builder(this)
-                    .setTitle("Tillåt notiser")
-                    .setMessage("Vill du tillåta notiser för att få påminnelser?")
-                    .setPositiveButton("Tillåt", (dialog, which) -> {
-
-                        prefs.edit().putBoolean(NOTIFICATIONS_ALLOWED, true).apply();
-                        enableNotifications();
-                    })
-                    .setNegativeButton("Nej tack", (dialog, which) -> {
-
-                        prefs.edit().putBoolean(NOTIFICATIONS_ALLOWED, false).apply();
-                    })
-                    .show();
-        } else {
-            enableNotifications();
-        }
+        new AlertDialog.Builder(this)
+                .setTitle("Tillåt notiser")
+                .setMessage("Vill du tillåta notiser för att få påminnelser?")
+                .setPositiveButton("Tillåt", (dialog, which) -> {
+                    SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+                    prefs.edit().putBoolean(NOTIFICATIONS_ALLOWED, true).apply();
+                    enableNotifications();
+                })
+                .setNegativeButton("Nej tack", (dialog, which) -> {
+                    SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+                    prefs.edit().putBoolean(NOTIFICATIONS_ALLOWED, false).apply();
+                })
+                .show();
     }
 
     private void enableNotifications(){
@@ -662,10 +654,13 @@ public class MainActivity extends BaseActivity {
     }
 
     private void checkExactAlarmPermission() {
-        AlarmManager alarmManager= (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        boolean exactAlarmPromptShown = prefs.getBoolean("exact_alarm_prompt_shown", false);
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (alarmManager != null && !alarmManager.canScheduleExactAlarms()) {
-                // Visa en dialog för att begära exakta larm
+            AlarmManager alarmManager= (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+
+            if (alarmManager != null && !alarmManager.canScheduleExactAlarms() && !exactAlarmPromptShown) {
                 new AlertDialog.Builder(this)
                         .setTitle("Tillstånd för exakta larm")
                         .setMessage("Appen behöver tillstånd för att kunna schemalägga påminnelser på exakta tider. Vill du ge tillstånd?")
@@ -673,15 +668,27 @@ public class MainActivity extends BaseActivity {
                             try {
                                 Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
                                 startActivity(intent);
+                                prefs.edit().putBoolean("exact_alarm_prompt_shown", true).apply();
                             } catch (Exception e) {
                                 Log.e("AlarmPermission", "Error requesting exact alarm permission", e);
                             }
                         })
                         .setNegativeButton("Nej tack", (dialog, which) -> {
                             Toast.makeText(this, "Exakta larm är inte aktiverade, vilket kan påverka påminnelser.", Toast.LENGTH_SHORT).show();
+                            prefs.edit().putBoolean("exact_alarm_prompt_shown", true).apply();
                         })
                         .show();
             }
+        }
+    }
+
+    private void showNotificationPermissionOnce() {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        boolean isPromptShown = prefs.getBoolean("prompt_shown", false);
+
+        if (!isPromptShown) {
+            showNotificationPermissionDialog();
+            prefs.edit().putBoolean("prompt_shown", true).apply();
         }
     }
 

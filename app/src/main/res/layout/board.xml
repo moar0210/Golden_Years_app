@@ -64,7 +64,7 @@
                 android:layout_below="@id/line_chart"
                 android:layout_centerHorizontal="true"
                 android:layout_marginTop="20dp"
-                android:text="Activity Trends (Last 30 Days)"
+                android:text="Activity Trends (Last 7 Days)"
                 android:textSize="24sp"
                 android:textStyle="bold" />
 

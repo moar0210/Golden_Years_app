@@ -114,6 +114,12 @@ public class MainActivity extends BaseActivity {
             loginView();
         }
 
+        TextView helloText = findViewById(R.id.hello_text);
+
+
+        String greeting = getGreetingMessage();
+        helloText.setText(greeting);
+
         setting = findViewById(R.id.nav_settings);
         textView = findViewById(R.id.username_text);
         buttonActivity = findViewById(R.id.nav_goals);
@@ -228,6 +234,19 @@ public class MainActivity extends BaseActivity {
             }
         });
     }
+    private String getGreetingMessage() {
+        Calendar calendar = Calendar.getInstance();
+        int hourOfDay = calendar.get(Calendar.HOUR_OF_DAY);
+
+        if (hourOfDay >= 5 && hourOfDay < 12) {
+            return "Good Morning,";
+        } else if (hourOfDay >= 12 && hourOfDay < 17) {
+            return "Good Afternoon,";
+        } else {
+            return "Good Evening,";
+        }
+    }
+
 
     public String getMoodString(int value) {
         String mood;

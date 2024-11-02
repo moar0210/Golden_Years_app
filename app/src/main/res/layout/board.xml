@@ -17,19 +17,12 @@
             android:layout_height="wrap_content"
             android:paddingBottom="80dp">
 
-            <ImageView
-                android:id="@+id/back_button_"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="16dp"
-                android:src="@drawable/arrowleft" />
+
 
             <Button
                 android:id="@+id/leaderboard_button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_below="@id/back_button_"
                 android:layout_centerHorizontal="true"
                 android:layout_marginTop="20dp"
                 android:text="Leaderboard"

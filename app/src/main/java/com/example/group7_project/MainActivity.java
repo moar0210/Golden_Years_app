@@ -160,10 +160,11 @@ public class MainActivity extends BaseActivity {
         });
 
         setting.setOnClickListener(view -> {
-            Intent intent = new Intent(MainActivity.this, Settings.class);
+            Intent intent = new Intent(MainActivity.this, com.example.group7_project.Settings.class);
             startActivity(intent);
             finish();
         });
+
 
         buttonActivity.setOnClickListener(view -> {
             Intent intent = new Intent(getApplicationContext(), UserActivityHabbit.class);

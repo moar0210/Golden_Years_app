@@ -31,14 +31,7 @@ public class Settings extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.settings);
 
-        buttonBack = findViewById(R.id.back_button_settings);
-        buttonBack.setOnClickListener(new View.OnClickListener() {
 
-            @Override
-            public void onClick(View view) {
-                mainViev();
-            }
-        });
 
         radioTextSize = findViewById(R.id.radio_group_text_size);
         textView = findViewById(R.id.text_view);
